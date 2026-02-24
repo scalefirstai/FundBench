@@ -1,3 +1,9 @@
+# Internal / scaffolding
+AGENTS.md
+requirements/
+openspec/
+scripts/
+
 # Data (large, seeded via scripts)
 data/*.duckdb
 data/raw/

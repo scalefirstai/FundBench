@@ -9,6 +9,28 @@ description = "Gold standard AI benchmark for investment management & fund accou
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
+keywords = [
+    "benchmark",
+    "finance",
+    "fund-accounting",
+    "investment-management",
+    "ai-evaluation",
+    "sec-edgar",
+    "llm-benchmark",
+    "duckdb",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "duckdb>=1.0",
     "pyyaml>=6.0",
