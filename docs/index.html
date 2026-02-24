@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundBench — Benchmark for Fund Operations AI Agents</title>
+  <meta name="description" content="FundBench: 50 real-world fund operations tasks across 6 domains to evaluate AI agent capabilities in investment management.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== Header ========== -->
+<header class="site-header" role="banner">
+  <div class="container header-inner">
+    <a href="#" class="logo">Fund<span>Bench</span></a>
+    <nav>
+      <ul class="nav-links" role="list">
+        <li><a href="#why">Why</a></li>
+        <li><a href="#domains">Domains</a></li>
+        <li><a href="#tasks">Tasks</a></li>
+        <li><a href="#leaderboard">Leaderboard</a></li>
+        <li><a href="#evaluation">Evaluation</a></li>
+        <li><a href="#data">Data</a></li>
+        <li><a href="#contribute">Contribute</a></li>
+        <li>
+          <a class="github-btn" href="https://github.com/FundBench/FundBench" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <button class="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" role="navigation" aria-label="Mobile navigation">
+  <a href="#why">Why FundBench?</a>
+  <a href="#domains">Domains</a>
+  <a href="#tasks">Task Explorer</a>
+  <a href="#leaderboard">Leaderboard</a>
+  <a href="#evaluation">Evaluation</a>
+  <a href="#data">Data Sources</a>
+  <a href="#contribute">Contribute</a>
+  <a class="github-btn" href="https://github.com/FundBench/FundBench" target="_blank" rel="noopener">GitHub</a>
+</div>
+
+<!-- ========== Hero ========== -->
+<section class="hero">
+  <div class="container hero-content">
+    <h1>The <span>Real-World</span> Benchmark<br>for Fund Operations AI</h1>
+    <p class="tagline">50 production-grade tasks across 6 domains that test whether AI agents can actually do the work of fund accountants, operations analysts, and compliance officers.</p>
+
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-number" data-target="50">0</div>
+        <div class="stat-label">Tasks</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="6">0</div>
+        <div class="stat-label">Domains</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="3">0</div>
+        <div class="stat-label">Tiers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="118">0</div>
+        <div class="stat-label">Tests</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="120" data-suffix="M+">0</div>
+        <div class="stat-label">Positions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" data-target="7">0</div>
+        <div class="stat-label">Graders</div>
+      </div>
+    </div>
+
+    <div class="hero-buttons">
+      <a href="#tasks" class="btn btn-primary">Explore Tasks</a>
+      <a href="#leaderboard" class="btn btn-outline">View Leaderboard</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Why FundBench? ========== -->
+<section id="why" class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Why FundBench?</h2>
+      <p>Existing benchmarks test general reasoning. FundBench tests whether an AI agent can do real fund operations work.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-up">
+        <div class="icon">&#x1F4CA;</div>
+        <h3>Real Production Data</h3>
+        <p>Tasks use actual SEC N-PORT filings, XBRL data, and market feeds — not toy examples or synthetic datasets.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="icon">&#x2699;</div>
+        <h3>Operational Scope</h3>
+        <p>Covers the full lifecycle: NAV computation, reconciliation, corporate actions, compliance, performance attribution, and regulatory reporting.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="icon">&#x1F3AF;</div>
+        <h3>Calibrated Difficulty</h3>
+        <p>Three tiers from 5-minute checks to 8-hour multi-step workflows, calibrated against human analyst completion times.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="icon">&#x2705;</div>
+        <h3>Rigorous Evaluation</h3>
+        <p>Seven grader types with rubric-decomposed scoring. Each rubric dimension is independently assessed with defined tolerance bands.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="icon">&#x1F6E1;</div>
+        <h3>Anti-Contamination</h3>
+        <p>Post-2024 filing dates, synthetic fund aliases, quarterly task rotation, and 4-stage validation ensure benchmark integrity.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="icon">&#x1F50C;</div>
+        <h3>Pluggable Backends</h3>
+        <p>Evaluation harness supports any LLM backend through a thin adapter layer. Bring your own model and agent framework.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Domains ========== -->
+<section id="domains" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>6 Operational Domains</h2>
+      <p>Tasks span the core functions of a fund administration and investment operations team.</p>
+    </div>
+    <div class="domains-grid">
+      <div class="domain-card fade-up" data-domain="fund_accounting">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-fa)">FA</span>
+          <span class="domain-count">10 tasks</span>
+        </div>
+        <h3>Fund Accounting</h3>
+        <p>NAV computation, fee accruals, share class allocation, income distribution, month-end close.</p>
+        <ul class="skills-list">
+          <li>NAV verification</li><li>Fee accrual</li><li>Share class</li><li>HWM reset</li><li>Master-feeder</li>
+        </ul>
+      </div>
+      <div class="domain-card fade-up" data-domain="reconciliation">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-rec)">REC</span>
+          <span class="domain-count">8 tasks</span>
+        </div>
+        <h3>Reconciliation</h3>
+        <p>Position breaks, cash reconciliation, pricing discrepancies, multi-custodian aggregation, IBOR/ABOR.</p>
+        <ul class="skills-list">
+          <li>Position breaks</li><li>Cash/FX</li><li>Pricing</li><li>Multi-custodian</li><li>IBOR vs ABOR</li>
+        </ul>
+      </div>
+      <div class="domain-card fade-up" data-domain="corporate_actions">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-ca)">CA</span>
+          <span class="domain-count">8 tasks</span>
+        </div>
+        <h3>Corporate Actions</h3>
+        <p>Stock splits, dividends, rights issues, M&A processing, spin-offs, tender offers, bond maturities.</p>
+        <ul class="skills-list">
+          <li>Stock split</li><li>Dividend</li><li>M&A</li><li>Spin-off</li><li>Tender offer</li>
+        </ul>
+      </div>
+      <div class="domain-card fade-up" data-domain="investment_operations">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-ops)">OPS</span>
+          <span class="domain-count">8 tasks</span>
+        </div>
+        <h3>Investment Operations</h3>
+        <p>Trade lifecycle, FX processing, derivatives P&L, failed trades, block allocation, SWIFT parsing.</p>
+        <ul class="skills-list">
+          <li>Trade lifecycle</li><li>FX processing</li><li>Derivatives</li><li>Failed trades</li><li>SWIFT</li>
+        </ul>
+      </div>
+      <div class="domain-card fade-up" data-domain="performance">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-perf)">PERF</span>
+          <span class="domain-count">8 tasks</span>
+        </div>
+        <h3>Performance</h3>
+        <p>TWR/MWR computation, Brinson attribution, risk metrics, tracking error, GIPS composite, factor analysis.</p>
+        <ul class="skills-list">
+          <li>TWR/MWR</li><li>Attribution</li><li>Risk metrics</li><li>GIPS</li><li>Factor analysis</li>
+        </ul>
+      </div>
+      <div class="domain-card fade-up" data-domain="regulatory">
+        <div class="domain-header">
+          <span class="domain-code" style="color:var(--clr-reg)">REG</span>
+          <span class="domain-count">8 tasks</span>
+        </div>
+        <h3>Regulatory</h3>
+        <p>N-PORT audits, liquidity classification, 13F reporting, XBRL cross-checks, swing pricing, proxy voting.</p>
+        <ul class="skills-list">
+          <li>N-PORT</li><li>13F</li><li>XBRL</li><li>Liquidity</li><li>Swing pricing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Tiers ========== -->
+<section id="tiers" class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>3 Difficulty Tiers</h2>
+      <p>Tasks are calibrated by complexity and time, from quick checks to full-day workflow orchestration.</p>
+    </div>
+    <div class="tiers-grid">
+      <div class="tier-card fade-up">
+        <div class="tier-number">1</div>
+        <h3>Foundational</h3>
+        <div class="tier-meta">12 tasks &middot; 5&ndash;20 min</div>
+        <p class="tier-desc">Single-step computations and verifications. Core skills any junior analyst performs daily.</p>
+      </div>
+      <div class="tier-card fade-up">
+        <div class="tier-number">2</div>
+        <h3>Intermediate</h3>
+        <div class="tier-meta">29 tasks &middot; 20&ndash;90 min</div>
+        <p class="tier-desc">Multi-step workflows requiring cross-referencing data, judgment calls, and domain expertise.</p>
+      </div>
+      <div class="tier-card fade-up">
+        <div class="tier-number">3</div>
+        <h3>Advanced</h3>
+        <div class="tier-meta">9 tasks &middot; 90 min&ndash;8 hr</div>
+        <p class="tier-desc">Complex, end-to-end operations involving multiple data sources, audit trails, and deliverables.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Task Explorer ========== -->
+<section id="tasks" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Task Explorer</h2>
+      <p>Browse all 50 tasks. Click any card to view metadata, rubrics, and data views.</p>
+    </div>
+
+    <!-- Filter pills -->
+    <div class="filter-bar fade-up">
+      <button class="filter-pill active" data-filter-group="domain" data-filter-value="all">All Domains</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="fund_accounting">FA</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="reconciliation">REC</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="corporate_actions">CA</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="investment_operations">OPS</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="performance">PERF</button>
+      <button class="filter-pill" data-filter-group="domain" data-filter-value="regulatory">REG</button>
+      <span style="width:1px;height:24px;background:var(--gray-300);margin:0 .25rem"></span>
+      <button class="filter-pill active" data-filter-group="tier" data-filter-value="all">All Tiers</button>
+      <button class="filter-pill" data-filter-group="tier" data-filter-value="1">Tier 1</button>
+      <button class="filter-pill" data-filter-group="tier" data-filter-value="2">Tier 2</button>
+      <button class="filter-pill" data-filter-group="tier" data-filter-value="3">Tier 3</button>
+    </div>
+
+    <div id="tasks-grid" class="tasks-grid"></div>
+    <p id="tasks-count" class="tasks-count"></p>
+  </div>
+</section>
+
+<!-- Task Modal -->
+<div id="task-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="task-modal-title"></h3>
+      <button class="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div id="task-modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- ========== Leaderboard ========== -->
+<section id="leaderboard" class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Leaderboard</h2>
+      <p>How do frontier models compare on real fund operations tasks?</p>
+    </div>
+    <div style="text-align:center" class="fade-up">
+      <span class="leaderboard-badge">&#x26A0; Mock Data &mdash; Results are illustrative only</span>
+    </div>
+
+    <div class="leaderboard-table-wrap fade-up">
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th data-sort="name">Model <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="overall" class="sorted">Overall <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="t1Pass">T1 Pass <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="t2Pass">T2 Pass <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="t3Pass">T3 Pass <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="timeHorizon">Avg Time <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="rmse">RMSE <span class="sort-arrow">&#x25BC;</span></th>
+            <th data-sort="costPerTask">Cost/Task <span class="sort-arrow">&#x25BC;</span></th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </div>
+
+    <div class="charts-grid fade-up">
+      <div class="chart-card">
+        <h3>Domain Comparison (Radar)</h3>
+        <canvas id="chart-radar"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Tier Pass Rates</h3>
+        <canvas id="chart-tiers"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Cost vs. Accuracy</h3>
+        <canvas id="chart-scatter"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Evaluation ========== -->
+<section id="evaluation" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Evaluation Framework</h2>
+      <p>Seven grader types ensure precise, reproducible scoring across all task types.</p>
+    </div>
+
+    <div class="eval-grid fade-up">
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F522;</div>
+        <h3>Scalar Tolerance</h3>
+        <p>Numeric results checked within absolute or relative tolerance bands (e.g., &plusmn;0.01%).</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x2705;</div>
+        <h3>Boolean Match</h3>
+        <p>Binary pass/fail checks for flags, thresholds, and compliance determinations.</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F4CB;</div>
+        <h3>Table Comparison</h3>
+        <p>Row-by-row, column-by-column validation of structured tabular outputs.</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F3AF;</div>
+        <h3>Set Matching</h3>
+        <p>Unordered set comparison for identified breaks, anomalies, and classification lists.</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F4DD;</div>
+        <h3>LLM Judge</h3>
+        <p>Reasoning quality assessed by calibrated LLM judges using structured rubrics.</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F4C4;</div>
+        <h3>Deliverable Quality</h3>
+        <p>Completeness, formatting, and professional standards for reports and documents.</p>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">&#x1F9E9;</div>
+        <h3>Rubric Decomposed</h3>
+        <p>All tasks use rubric-decomposed scoring with independently weighted dimensions.</p>
+      </div>
+    </div>
+
+    <div class="eval-explanation fade-up">
+      <h3>How Scoring Works</h3>
+      <p>Each task defines 3&ndash;4 rubric dimensions. Every dimension has a point value and an <code>autoGradeable</code> flag indicating whether it can be scored programmatically.</p>
+      <p>Auto-gradeable dimensions use scalar tolerance, boolean match, table comparison, or set matching. Non-auto-gradeable dimensions are assessed by calibrated LLM judges against detailed rubric descriptions.</p>
+      <p>Final score = sum of dimension scores. All tasks have a <code>maxScore</code> of 10 points, normalized for cross-task comparison.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Data Sources ========== -->
+<section id="data" class="section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Data Sources</h2>
+      <p>All task data derives from open, publicly available feeds &mdash; no proprietary data required.</p>
+    </div>
+    <div class="data-table-wrap fade-up">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Type</th>
+            <th>Coverage</th>
+            <th>Used By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=NPORT-P" target="_blank" rel="noopener">SEC EDGAR N-PORT</a></td>
+            <td>Regulatory filings</td>
+            <td>Quarterly fund holdings &amp; financials</td>
+            <td>FA, REC, REG</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=13F" target="_blank" rel="noopener">SEC EDGAR 13F</a></td>
+            <td>Regulatory filings</td>
+            <td>Quarterly institutional holdings</td>
+            <td>REG</td>
+          </tr>
+          <tr>
+            <td><a href="https://efts.sec.gov/LATEST/search-index?q=XBRL" target="_blank" rel="noopener">SEC EDGAR XBRL</a></td>
+            <td>Financial statements</td>
+            <td>Structured financial data</td>
+            <td>REG, FA</td>
+          </tr>
+          <tr>
+            <td><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates" target="_blank" rel="noopener">US Treasury Yield Curves</a></td>
+            <td>Market data</td>
+            <td>Daily yield curves</td>
+            <td>PERF, FA</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.federalreserve.gov/releases/h10/current/" target="_blank" rel="noopener">Federal Reserve FX Rates</a></td>
+            <td>Market data</td>
+            <td>Daily exchange rates</td>
+            <td>OPS, REC</td>
+          </tr>
+          <tr>
+            <td>Synthetic Security Master</td>
+            <td>Reference data</td>
+            <td>Generated ISINs, CUSIPs, tickers</td>
+            <td>CA, OPS</td>
+          </tr>
+          <tr>
+            <td>Synthetic Corporate Actions</td>
+            <td>Event data</td>
+            <td>Splits, dividends, M&A events</td>
+            <td>CA, REC</td>
+          </tr>
+          <tr>
+            <td>Synthetic Fund Structures</td>
+            <td>Configuration</td>
+            <td>Share classes, fee schedules, NAV series</td>
+            <td>FA, PERF</td>
+          </tr>
+          <tr>
+            <td>Synthetic Trade Blotters</td>
+            <td>Transaction data</td>
+            <td>Trade lifecycle records, SWIFT messages</td>
+            <td>OPS</td>
+          </tr>
+          <tr>
+            <td>Synthetic Pricing Feeds</td>
+            <td>Market data</td>
+            <td>Multi-vendor price comparisons</td>
+            <td>REC, FA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Anti-Contamination ========== -->
+<section id="anti-contamination" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-up">
+      <h2>Anti-Contamination Measures</h2>
+      <p>Four layers of protection ensure benchmark results reflect genuine capability, not memorization.</p>
+    </div>
+    <div class="anti-grid">
+      <div class="anti-card fade-up">
+        <div class="anti-icon">&#x1F4C5;</div>
+        <h3>Post-2024 Filing Dates</h3>
+        <p>All tasks reference SEC filings and market data from after major LLM training cutoffs.</p>
+      </div>
+      <div class="anti-card fade-up">
+        <div class="anti-icon">&#x1F3AD;</div>
+        <h3>Synthetic Fund Aliases</h3>
+        <p>Real CIK-based data is presented under synthetic fund names to prevent lookup shortcuts.</p>
+      </div>
+      <div class="anti-card fade-up">
+        <div class="anti-icon">&#x1F504;</div>
+        <h3>Quarterly Rotation</h3>
+        <p>Task parameters and filing references rotate each quarter, invalidating cached answers.</p>
+      </div>
+      <div class="anti-card fade-up">
+        <div class="anti-icon">&#x1F50D;</div>
+        <h3>4-Stage Validation</h3>
+        <p>Schema validation, cross-reference checks, plausibility tests, and human review catch data leaks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Contributing ========== -->
+<section id="contribute" class="section cta-section">
+  <div class="container">
+    <h2 class="fade-up">Get Started with FundBench</h2>
+    <p class="cta-desc fade-up">Clone the repository, install dependencies, and run your first evaluation in minutes.</p>
+    <div class="code-snippet fade-up">
+      <span class="prompt">$</span> git clone https://github.com/FundBench/FundBench.git<br>
+      <span class="prompt">$</span> cd FundBench && pip install -e .<br>
+      <span class="prompt">$</span> fundbench run --model your-model --tier 1
+    </div>
+    <div class="cta-buttons fade-up">
+      <a href="https://github.com/FundBench/FundBench" class="btn btn-primary" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a href="https://github.com/FundBench/FundBench/issues" class="btn btn-outline" target="_blank" rel="noopener">
+        Report an Issue
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Footer ========== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">Fund<span>Bench</span></div>
+        <p>The real-world benchmark for evaluating AI agents on fund operations tasks. Open-source, anti-contamination protected, rigorously evaluated.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Benchmark</h4>
+        <ul>
+          <li><a href="#domains">Domains</a></li>
+          <li><a href="#tasks">Task Explorer</a></li>
+          <li><a href="#leaderboard">Leaderboard</a></li>
+          <li><a href="#evaluation">Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#data">Data Sources</a></li>
+          <li><a href="#anti-contamination">Anti-Contamination</a></li>
+          <li><a href="https://github.com/FundBench/FundBench" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/FundBench/FundBench/issues" target="_blank" rel="noopener">Issues</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Citation</h4>
+        <div class="bibtex-wrap">@misc{fundbench2025,<br>
+&nbsp;&nbsp;title={FundBench: A Real-World<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Benchmark for Fund Operations<br>
+&nbsp;&nbsp;&nbsp;&nbsp;AI Agents},<br>
+&nbsp;&nbsp;year={2025},<br>
+&nbsp;&nbsp;url={https://github.com/<br>
+&nbsp;&nbsp;&nbsp;&nbsp;FundBench/FundBench}<br>
+}</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>MIT License</span>
+      <span>Built for the fund operations community</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="js/main.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/leaderboard.js"></script>
+</body>
+</html>
