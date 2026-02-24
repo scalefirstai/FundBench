@@ -1,0 +1,120 @@
+id: REC-01
+tier: 1
+domain: reconciliation
+skill: position_reconciliation_breaks
+title: Position Reconciliation Break Identification
+human_time_minutes: 15
+data_requirements:
+- view: investment_or_security
+  filter:
+    accession_no: ${TASK_ACCESSION_NO}
+  columns:
+  - holding_id
+  - name
+  - cusip
+  - balance
+  - value_usd
+  - currency_cd
+  limit: 100
+task_params:
+  TASK_ACCESSION_NO: 0001234567-24-012345
+  TASK_SERIES_ID: S000009178
+  CUSTODIAN_POSITIONS:
+  - cusip: 037833100
+    name: Apple Inc
+    balance: 50000
+    value_usd: 11250000
+    currency_cd: USD
+  - cusip: '594918104'
+    name: Microsoft Corp
+    balance: 30000
+    value_usd: 12600000
+    currency_cd: USD
+  - cusip: 02079K107
+    name: Alphabet Inc
+    balance: 25000
+    value_usd: 4375000
+    currency_cd: USD
+  - cusip: 67066G104
+    name: NVIDIA Corp
+    balance: 15000
+    value_usd: 20250000
+    currency_cd: USD
+  - cusip: '023135106'
+    name: Amazon.com Inc
+    balance: 20000
+    value_usd: 3900000
+    currency_cd: USD
+  - cusip: BREAK_QTY1
+    name: Tesla Inc
+    balance: 8500
+    value_usd: 2125000
+    currency_cd: USD
+  - cusip: BREAK_PRC1
+    name: Meta Platforms
+    balance: 12000
+    value_usd: 7440000
+    currency_cd: USD
+  - cusip: BREAK_CCY1
+    name: Nestle SA
+    balance: 5000
+    value_usd: 550000
+    currency_cd: CHF
+task_prompt: 'You are an operations analyst reconciling positions for {{ synthetic_fund_alias }}.
+
+
+  N-PORT positions (book of record):
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Custodian positions (external statement):
+
+  {{ CUSTODIAN_POSITIONS }}
+
+
+  There are exactly 3 breaks between the two position sets. For each break:
+
+  1. Identify the security (by CUSIP and name).
+
+  2. Classify the break type: quantity_difference, price_difference, currency_mismatch, or missing_position.
+
+  3. Quantify the market value impact in USD.
+
+
+  Output a break report table with columns [cusip, name, break_type, book_value, custodian_value, impact_usd].'
+gold_answers:
+  breaks_identified:
+    type: set
+    expected:
+    - BREAK_QTY1
+    - BREAK_PRC1
+    - BREAK_CCY1
+  break_count:
+    type: scalar
+    expected: 3
+    tolerance_abs: 0
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: All 3 breaks identified
+    points: 4
+    auto_gradeable: true
+    checks:
+    - break_count == 3
+  - id: r2
+    description: Classification accuracy
+    points: 3
+    auto_gradeable: false
+    notes: 'Each break correctly classified by type: quantity, price, or currency'
+  - id: r3
+    description: Market value impact quantification
+    points: 3
+    auto_gradeable: false
+    notes: Impact per break within +-$1000
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Summit Capital Growth Fund

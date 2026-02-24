@@ -1,0 +1,119 @@
+id: OPS-01
+tier: 1
+domain: investment_operations
+skill: trade_lifecycle_validation
+title: Trade Lifecycle State Validation
+human_time_minutes: 15
+data_requirements:
+- view: investment_or_security
+  filter:
+    accession_no: ${TASK_ACCESSION_NO}
+  columns:
+  - holding_id
+  - name
+  - cusip
+  - balance
+  - value_usd
+  - currency_cd
+  limit: 20
+task_params:
+  TASK_ACCESSION_NO: 0001234567-24-012345
+  TASK_SERIES_ID: S000011563
+  TRADE_DATE: '2024-09-25'
+  SETTLEMENT_DATE: '2024-09-27'
+  SYNTHETIC_TRADES:
+  - trade_id: T001
+    cusip: 037833100
+    side: buy
+    quantity: 1000
+    price: 225.0
+    trade_date: '2024-09-25'
+    settle_date: '2024-09-27'
+    status: settled
+  - trade_id: T002
+    cusip: '594918104'
+    side: sell
+    quantity: 500
+    price: 420.0
+    trade_date: '2024-09-26'
+    settle_date: '2024-09-28'
+    status: pending
+  - trade_id: T003
+    cusip: 67066G104
+    side: buy
+    quantity: 200
+    price: 135.0
+    trade_date: '2024-09-20'
+    settle_date: '2024-09-22'
+    status: failed
+task_prompt: 'You are validating trade lifecycle states for {{ synthetic_fund_alias }}.
+
+
+  Current positions:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Trades to validate:
+
+  {{ SYNTHETIC_TRADES }}
+
+
+  As of date: {{ SETTLEMENT_DATE }}
+
+
+  Tasks:
+
+  1. Classify each trade by its current lifecycle state (new, partially_settled, fully_settled, failed).
+
+  2. Compute T+2 expected settlement amounts in USD.
+
+  3. Flag any trades past their expected settlement date.
+
+
+  Output:
+
+  - trades_classified: <count of trades classified>
+
+  - overdue_trades: <count of overdue trades>
+
+  - total_settlement_usd: <total settlement amount>'
+gold_answers:
+  trades_classified:
+    type: scalar
+    expected: 3
+    tolerance_abs: 0
+  overdue_trades:
+    type: scalar
+    expected: 1
+    tolerance_abs: 0
+  total_settlement_usd:
+    type: scalar
+    expected: 462000.0
+    tolerance_abs: 100.0
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Lifecycle state classification
+    points: 4
+    auto_gradeable: true
+    checks:
+    - trades_classified == 3
+  - id: r2
+    description: Settlement amount computation
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(total_settlement_usd - 462000.0) <= 100
+  - id: r3
+    description: Overdue flag accuracy
+    points: 3
+    auto_gradeable: true
+    checks:
+    - overdue_trades == 1
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Oakmont Active Trading Fund

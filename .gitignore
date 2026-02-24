@@ -1,0 +1,34 @@
+# Data (large, seeded via scripts)
+data/*.duckdb
+data/raw/
+data/nport/
+data/ncen/
+data/xbrl/
+data/reference/
+
+# Results
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+.venv/
+venv/
+
+# Tools
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

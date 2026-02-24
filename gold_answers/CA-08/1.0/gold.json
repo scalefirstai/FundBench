@@ -1,0 +1,11 @@
+{
+  "primary_result": {
+    "type": "scalar",
+    "expected": 250000.0,
+    "tolerance_abs": 5000.0
+  },
+  "completeness_flag": {
+    "type": "boolean",
+    "expected": true
+  }
+}

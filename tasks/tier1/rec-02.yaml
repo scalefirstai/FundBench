@@ -1,0 +1,87 @@
+id: REC-02
+tier: 1
+domain: reconciliation
+skill: cash_reconciliation_fx
+title: Cash Reconciliation with FX Breaks
+human_time_minutes: 20
+data_requirements:
+- view: investment_or_security
+  filter:
+    accession_no: ${TASK_ACCESSION_NO}
+  columns:
+  - name
+  - cusip
+  - currency_cd
+  - exchange_rate
+  - value_usd
+  - balance
+  limit: 50
+- view: fx_rates
+  filter:
+    date: ${TASK_DATE}
+  columns:
+  - currency_pair
+  - spot_rate
+  - source
+task_params:
+  TASK_ACCESSION_NO: 0001234567-24-012345
+  TASK_DATE: '2024-09-30'
+  TASK_SERIES_ID: S000007903
+task_prompt: 'You are reconciling multi-currency cash positions for {{ synthetic_fund_alias }}.
+
+
+  N-PORT holdings with exchange rates:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Fed H.15 reference FX rates:
+
+  {{ data_json(''fx_rates'') }}
+
+
+  Tasks:
+
+  1. For each non-USD holding, compare the N-PORT exchange_rate to the H.15 spot_rate for the same currency pair.
+
+  2. Identify all positions where the FX rate differs by more than 0.1%.
+
+  3. Compute the USD impact of each rate difference.
+
+  4. Output a break report with columns [cusip, name, currency, nport_rate, h15_rate, rate_diff_pct, usd_impact].
+
+  5. Compute the total USD impact across all FX breaks.'
+gold_answers:
+  total_fx_impact:
+    type: scalar
+    expected: 12500.0
+    tolerance_abs: 1000.0
+  fx_breaks_found:
+    type: scalar
+    expected: 4
+    tolerance_abs: 1
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Break identification complete
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(fx_breaks_found - 4) <= 1
+  - id: r2
+    description: FX-adjusted amounts accurate
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(total_fx_impact - 12500.0) <= 1000
+  - id: r3
+    description: Currency classification correct
+    points: 3
+    auto_gradeable: false
+    notes: Each break correctly attributed to the right currency pair
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: GlobalBridge Multi-Currency Fund

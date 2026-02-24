@@ -1,0 +1,103 @@
+id: CA-02
+tier: 1
+domain: corporate_actions
+skill: cash_dividend_accrual
+title: Cash Dividend Accrual and Receipt
+human_time_minutes: 18
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report: ${TASK_PERIOD}
+  columns:
+  - accession_no
+  - series_name
+  - net_assets
+- view: investment_or_security
+  filter:
+    join: fund_reported_info.accession_no
+  columns:
+  - name
+  - cusip
+  - balance
+  - value_usd
+  limit: 50
+task_params:
+  TASK_SERIES_ID: S000003861
+  TASK_PERIOD: '2024-09-30'
+  DECLARED_DIVIDENDS:
+  - cusip: 037833100
+    div_per_share: 0.25
+    ex_date: '2024-08-12'
+  - cusip: '594918104'
+    div_per_share: 0.75
+    ex_date: '2024-08-15'
+  - cusip: 67066G104
+    div_per_share: 0.01
+    ex_date: '2024-09-12'
+task_prompt: 'You are calculating dividend accruals for {{ synthetic_fund_alias }}.
+
+
+  Fund data:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Holdings:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Declared dividends:
+
+  {{ DECLARED_DIVIDENDS }}
+
+
+  Tasks:
+
+  1. For each holding with a declared dividend, compute the expected dividend receivable (shares * dividend per share).
+
+  2. Verify consistency with N-PORT reported income.
+
+  3. Flag any missing or excess accruals exceeding $1,000.
+
+
+  Output:
+
+  - total_dividend_receivable: <total USD>
+
+  - discrepancies_found: <count>'
+gold_answers:
+  total_dividend_receivable:
+    type: scalar
+    expected: 35250.0
+    tolerance_abs: 10.0
+  discrepancies_found:
+    type: scalar
+    expected: 0
+    tolerance_abs: 1
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Dividend receivable computation
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(total_dividend_receivable - 35250.0) <= 10
+  - id: r2
+    description: N-PORT consistency check
+    points: 3
+    auto_gradeable: false
+    notes: Verify agent checks against N-PORT reported dividend income
+  - id: r3
+    description: Discrepancy identification
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(discrepancies_found - 0) <= 1
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Redwood Dividend Income Fund

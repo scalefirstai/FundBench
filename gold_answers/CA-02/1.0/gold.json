@@ -1,0 +1,12 @@
+{
+  "total_dividend_receivable": {
+    "type": "scalar",
+    "expected": 35250.0,
+    "tolerance_abs": 10.0
+  },
+  "discrepancies_found": {
+    "type": "scalar",
+    "expected": 0,
+    "tolerance_abs": 1
+  }
+}

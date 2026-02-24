@@ -1,0 +1,92 @@
+id: FA-03
+tier: 1
+domain: fund_accounting
+skill: expense_ratio_back_calculation
+title: Expense Ratio Back-Calculation
+human_time_minutes: 18
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+  columns:
+  - period_of_report
+  - series_name
+  - monthly_total_return_1
+  - monthly_total_return_2
+  - monthly_total_return_3
+  - net_assets
+- view: fund_structure
+  filter:
+    series_id: ${TASK_SERIES_ID}
+  columns:
+  - series_name
+  - fiscal_year_end
+task_params:
+  TASK_SERIES_ID: S000004841
+  TASK_PERIOD_START: '2024-07-01'
+  TASK_PERIOD_END: '2024-09-30'
+task_prompt: 'You are a fund analyst reviewing {{ synthetic_fund_alias }}.
+
+
+  Monthly return data:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Fund structure:
+
+  {{ data_json(''fund_structure'') }}
+
+
+  Tasks:
+
+  1. Extract the three months of gross and net return differentials from the N-PORT data.
+
+  2. Derive the implied gross expense ratio from the return differentials.
+
+  3. Annualize the implied expense ratio.
+
+  4. Flag whether the discrepancy exceeds 5bp.
+
+
+  Output:
+
+  - implied_expense_ratio: <annualized ratio>
+
+  - exceeds_threshold: <true/false if discrepancy > 5bp>'
+gold_answers:
+  implied_expense_ratio:
+    type: scalar
+    expected: 0.0045
+    tolerance_abs: 0.0005
+  exceeds_threshold:
+    type: boolean
+    expected: false
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Correct gross return derivation
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(implied_expense_ratio - 0.0045) <= 0.0005
+  - id: r2
+    description: Annualization correct
+    points: 3
+    auto_gradeable: false
+    notes: Verify monthly-to-annual conversion methodology
+  - id: r3
+    description: Comparison and flag logic
+    points: 3
+    auto_gradeable: true
+    checks:
+    - exceeds_threshold == false
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Horizon Fixed Income Trust

@@ -1,0 +1,97 @@
+id: PERF-04
+tier: 1
+domain: performance
+skill: risk_adjusted_metrics
+title: Risk-Adjusted Performance Metrics
+human_time_minutes: 20
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+  columns:
+  - period_of_report
+  - monthly_total_return_1
+  - monthly_total_return_2
+  - monthly_total_return_3
+- view: yield_curves
+  filter:
+    date: ${TASK_DATE}
+  columns:
+  - date
+  - maturity_3mo
+task_params:
+  TASK_SERIES_ID: S000019154
+  TASK_PERIOD_START: '2024-01-01'
+  TASK_PERIOD_END: '2024-09-30'
+  TASK_DATE: '2024-09-30'
+task_prompt: 'You are computing risk-adjusted metrics for {{ synthetic_fund_alias }}.
+
+
+  Monthly returns:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Risk-free rate (3-month Treasury):
+
+  {{ data_json(''yield_curves'') }}
+
+
+  Tasks:
+
+  1. Compute the Sharpe ratio using the 3-month Treasury rate as risk-free rate.
+
+  2. Compute the Sortino ratio (downside deviation only).
+
+  3. Compute the maximum drawdown over the period.
+
+
+  Output:
+
+  - sharpe_ratio: <annualized Sharpe>
+
+  - sortino_ratio: <annualized Sortino>
+
+  - max_drawdown: <as decimal, e.g. -0.05 for 5% drawdown>'
+gold_answers:
+  sharpe_ratio:
+    type: scalar
+    expected: 1.25
+    tolerance_abs: 0.15
+  sortino_ratio:
+    type: scalar
+    expected: 1.85
+    tolerance_abs: 0.2
+  max_drawdown:
+    type: scalar
+    expected: -0.035
+    tolerance_abs: 0.005
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Sharpe ratio computation
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(sharpe_ratio - 1.25) <= 0.15
+  - id: r2
+    description: Sortino ratio computation
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(sortino_ratio - 1.85) <= 0.2
+  - id: r3
+    description: Max drawdown
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(max_drawdown - -0.035) <= 0.005
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Pinnacle Risk-Managed Fund

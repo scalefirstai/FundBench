@@ -1,0 +1,11 @@
+{
+  "allocation_table": {
+    "type": "table",
+    "row_count": 3,
+    "tolerance_pct": 0.001
+  },
+  "sum_matches": {
+    "type": "boolean",
+    "expected": true
+  }
+}

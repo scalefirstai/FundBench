@@ -1,0 +1,69 @@
+id: REG-07
+tier: 2
+domain: regulatory
+skill: proxy_voting
+title: Proxy Voting Policy Compliance Check
+human_time_minutes: 40
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+- view: investment_or_security
+  filter:
+    series_id: ${TASK_SERIES_ID}
+task_params:
+  TASK_SERIES_ID: S000038765
+  TASK_PERIOD_START: '2024-07-01'
+  TASK_PERIOD_END: '2024-09-30'
+task_prompt: 'You are a senior fund operations analyst working on Edgewood Private Credit.
+
+
+  Data provided:
+
+  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
+
+  {{ data_json(view) }}
+
+  {% endfor %}
+
+
+  Task: Proxy Voting Policy Compliance Check
+
+
+  Perform the analysis as described and provide structured output with clearly labeled results.'
+gold_answers:
+  primary_result:
+    type: scalar
+    expected: 100000.0
+    tolerance_abs: 1000.0
+  verification_flag:
+    type: boolean
+    expected: true
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Primary computation correct
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(primary_result - 100000.0) <= 1000
+  - id: r2
+    description: Methodology and approach
+    points: 3
+    auto_gradeable: false
+    notes: Verify correct regulatory methodology applied
+  - id: r3
+    description: Verification and cross-checks
+    points: 3
+    auto_gradeable: true
+    checks:
+    - verification_flag == true
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Edgewood Private Credit

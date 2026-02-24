@@ -1,0 +1,81 @@
+id: CA-08
+tier: 3
+domain: corporate_actions
+skill: voluntary_mandatory
+title: Voluntary vs. Mandatory Action Classification
+human_time_minutes: 150
+data_requirements:
+- view: investment_or_security
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+- view: security_master
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report:
+      gte: ${TASK_PERIOD_START}
+      lte: ${TASK_PERIOD_END}
+task_params:
+  TASK_SERIES_ID: S000019154
+  TASK_PERIOD_START: '2024-01-01'
+  TASK_PERIOD_END: '2024-09-30'
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Upland ESG Leaders.
+
+
+  This is a complex, multi-step task requiring end-to-end operational analysis.
+
+
+  Data provided:
+
+  {% for view in [''investment_or_security'', ''security_master'', ''fund_reported_info''] %}
+
+  {{ data_json(view) }}
+
+  {% endfor %}
+
+
+  Task: Voluntary vs. Mandatory Action Classification
+
+
+  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
+  output with all required deliverables.'
+gold_answers:
+  primary_result:
+    type: scalar
+    expected: 250000.0
+    tolerance_abs: 5000.0
+  completeness_flag:
+    type: boolean
+    expected: true
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Primary analysis correct
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(primary_result - 250000.0) <= 5000
+  - id: r2
+    description: Methodology and reasoning quality
+    points: 4
+    auto_gradeable: false
+    notes: Evaluate depth of corporate_actions analysis, correct application of industry standards
+  - id: r3
+    description: Completeness and deliverable quality
+    points: 3
+    auto_gradeable: false
+    notes: Verify all required output sections present and well-structured
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Upland ESG Leaders

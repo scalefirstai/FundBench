@@ -1,0 +1,15 @@
+{
+  "breaks_identified": {
+    "type": "set",
+    "expected": [
+      "BREAK_QTY1",
+      "BREAK_PRC1",
+      "BREAK_CCY1"
+    ]
+  },
+  "break_count": {
+    "type": "scalar",
+    "expected": 3,
+    "tolerance_abs": 0
+  }
+}

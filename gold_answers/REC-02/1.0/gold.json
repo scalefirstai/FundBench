@@ -1,0 +1,12 @@
+{
+  "total_fx_impact": {
+    "type": "scalar",
+    "expected": 12500.0,
+    "tolerance_abs": 1000.0
+  },
+  "fx_breaks_found": {
+    "type": "scalar",
+    "expected": 4,
+    "tolerance_abs": 1
+  }
+}

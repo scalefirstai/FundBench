@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fundbench"
+version = "0.1.0"
+description = "Gold standard AI benchmark for investment management & fund accounting"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0",
+    "jinja2>=3.1",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+agents = [
+    "anthropic>=0.39",
+    "openai>=1.50",
+]
+backends = [
+    "duckdb>=1.0",
+    "motherduck>=0.1",
+    "psycopg2-binary>=2.9",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+all = ["fundbench[agents,backends,dev]"]
+
+[project.scripts]
+fundbench-run = "fundbench.cli:run_benchmark_main"
+fundbench-validate = "fundbench.cli:validate_task_main"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

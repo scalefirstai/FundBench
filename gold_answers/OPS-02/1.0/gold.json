@@ -1,0 +1,12 @@
+{
+  "fx_deviations_found": {
+    "type": "scalar",
+    "expected": 3,
+    "tolerance_abs": 1
+  },
+  "total_usd_impact": {
+    "type": "scalar",
+    "expected": 8500.0,
+    "tolerance_abs": 1000.0
+  }
+}

@@ -1,0 +1,98 @@
+id: CA-01
+tier: 1
+domain: corporate_actions
+skill: stock_split_adjustment
+title: Stock Split Position Adjustment
+human_time_minutes: 12
+data_requirements:
+- view: investment_or_security
+  filter:
+    accession_no: ${TASK_ACCESSION_NO_PRE}
+  columns:
+  - name
+  - cusip
+  - balance
+  - value_usd
+  limit: 50
+- view: security_master
+  filter:
+    cusip: ${TASK_CUSIP}
+  columns:
+  - cusip
+  - name
+  - asset_class
+task_params:
+  TASK_ACCESSION_NO_PRE: 0001234567-24-009876
+  TASK_CUSIP: 037833100
+  TASK_SERIES_ID: S000013107
+  SPLIT_RATIO: '2:1'
+  PRE_SPLIT_SHARES: 50000
+  PRE_SPLIT_PRICE: 225.0
+task_prompt: 'You are processing a stock split for {{ synthetic_fund_alias }}.
+
+
+  Pre-split position:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Security details:
+
+  {{ data_json(''security_master'') }}
+
+
+  A {{ SPLIT_RATIO }} stock split has been announced for CUSIP {{ TASK_CUSIP }}.
+
+  Pre-split: {{ PRE_SPLIT_SHARES }} shares at ${{ PRE_SPLIT_PRICE }} per share.
+
+
+  Tasks:
+
+  1. Compute the expected post-split position (shares and price).
+
+  2. Verify the total market value is unchanged.
+
+  3. Compute any rounding differences and their NAV impact.
+
+
+  Output:
+
+  - post_split_shares: <number>
+
+  - post_split_price: <number>
+
+  - rounding_impact: <NAV impact in USD>'
+gold_answers:
+  post_split_shares:
+    type: scalar
+    expected: 100000
+    tolerance_abs: 1
+  post_split_price:
+    type: scalar
+    expected: 112.5
+    tolerance_abs: 0.01
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Post-split position accuracy
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(post_split_shares - 100000) <= 1
+  - id: r2
+    description: Price adjustment correct
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(post_split_price - 112.5) <= 0.01
+  - id: r3
+    description: Rounding and NAV impact
+    points: 3
+    auto_gradeable: false
+    notes: Verify rounding logic and NAV impact computation
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Crestline Technology Growth Fund

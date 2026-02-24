@@ -1,0 +1,17 @@
+{
+  "trades_classified": {
+    "type": "scalar",
+    "expected": 3,
+    "tolerance_abs": 0
+  },
+  "overdue_trades": {
+    "type": "scalar",
+    "expected": 1,
+    "tolerance_abs": 0
+  },
+  "total_settlement_usd": {
+    "type": "scalar",
+    "expected": 462000.0,
+    "tolerance_abs": 100.0
+  }
+}

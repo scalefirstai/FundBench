@@ -1,0 +1,12 @@
+{
+  "post_split_shares": {
+    "type": "scalar",
+    "expected": 100000,
+    "tolerance_abs": 1
+  },
+  "post_split_price": {
+    "type": "scalar",
+    "expected": 112.5,
+    "tolerance_abs": 0.01
+  }
+}

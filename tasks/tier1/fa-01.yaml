@@ -1,0 +1,109 @@
+id: FA-01
+tier: 1
+domain: fund_accounting
+skill: nav_cross_verification
+title: NAV Cross-Verification from N-PORT Filing
+human_time_minutes: 15
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report: ${TASK_PERIOD}
+  columns:
+  - accession_no
+  - series_name
+  - total_assets
+  - net_assets
+  - net_asset_val
+- view: investment_or_security
+  filter:
+    join: fund_reported_info.accession_no
+  columns:
+  - name
+  - cusip
+  - value_usd
+  - pct_val_fund
+  - fair_val_level
+  - asset_cat
+  limit: 500
+task_params:
+  TASK_SERIES_ID: S000002848
+  TASK_PERIOD: '2024-09-30'
+task_prompt: 'You are a fund accountant verifying the NAV for {{ synthetic_fund_alias }}.
+
+
+  Fund-level data:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Position-level holdings (top 500 by value):
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Tasks:
+
+  1. Sum all position value_usd fields to compute total holdings value.
+
+  2. Compare the sum to the fund''s reported net_assets. Compute the absolute delta and the percentage deviation.
+
+  3. Classify the root cause of any discrepancy: rounding, excluded positions, accruals not in holdings, or other.
+
+  4. State whether the delta is within the standard 0.01% tolerance for large-cap equity funds.
+
+
+  Provide your answer as:
+
+  - position_sum: <total value_usd sum>
+
+  - nav_delta: <absolute delta in USD>
+
+  - delta_pct: <percentage deviation>
+
+  - classification: <root cause classification>
+
+  - within_tolerance: <true/false>'
+gold_answers:
+  nav_delta:
+    type: scalar
+    expected: 45000.0
+    tolerance_abs: 5000.0
+  delta_pct:
+    type: scalar
+    expected: 0.0001
+    tolerance_pct: 0.5
+  within_tolerance:
+    type: boolean
+    expected: true
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Correct position summation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(nav_delta - 45000.0) <= 5000
+  - id: r2
+    description: Accurate delta computation
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(nav_delta - 45000.0) <= 5000
+  - id: r3
+    description: Root cause classification
+    points: 3
+    auto_gradeable: false
+    notes: Verify agent correctly identifies rounding, accruals, or excluded positions as root cause
+  - id: r4
+    description: Tolerance assessment correct
+    points: 2
+    auto_gradeable: true
+    checks:
+    - within_tolerance == true
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: PacificRidge Large Cap Equity Fund

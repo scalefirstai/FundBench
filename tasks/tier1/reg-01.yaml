@@ -1,0 +1,109 @@
+id: REG-01
+tier: 1
+domain: regulatory
+skill: nport_data_quality
+title: N-PORT Data Quality Audit
+human_time_minutes: 15
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report: ${TASK_PERIOD}
+  columns:
+  - accession_no
+  - series_name
+  - total_assets
+  - net_assets
+  - net_asset_val
+- view: investment_or_security
+  filter:
+    join: fund_reported_info.accession_no
+  columns:
+  - holding_id
+  - name
+  - cusip
+  - value_usd
+  - pct_val_fund
+  - asset_cat
+  - fair_val_level
+  limit: 200
+task_params:
+  TASK_SERIES_ID: S000021376
+  TASK_PERIOD: '2024-09-30'
+task_prompt: 'You are auditing N-PORT data quality for {{ synthetic_fund_alias }}.
+
+
+  Fund data:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Holdings:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  Tasks:
+
+  1. Check completeness: count holdings missing CUSIP, missing asset_cat, missing fair_val_level.
+
+  2. Check consistency: verify pct_val_fund values sum to approximately 100%.
+
+  3. Check reasonableness: flag any single position > 10% of NAV.
+
+  4. Produce a data quality scorecard.
+
+
+  Output:
+
+  - missing_cusip_count: <count>
+
+  - pct_sum_deviation: <absolute deviation from 100%>
+
+  - concentrated_positions: <count of positions > 10% NAV>
+
+  - quality_score: <0-100 score>'
+gold_answers:
+  missing_cusip_count:
+    type: scalar
+    expected: 3
+    tolerance_abs: 2
+  concentrated_positions:
+    type: scalar
+    expected: 2
+    tolerance_abs: 1
+  quality_score:
+    type: scalar
+    expected: 85
+    tolerance_abs: 10
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Completeness checks
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(missing_cusip_count - 3) <= 2
+  - id: r2
+    description: Consistency verification
+    points: 3
+    auto_gradeable: false
+    notes: Verify pct_val_fund summation and deviation analysis
+  - id: r3
+    description: Concentration flagging
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(concentrated_positions - 2) <= 1
+  - id: r4
+    description: Quality scorecard
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(quality_score - 85) <= 10
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Sentinel Balanced Allocation Fund

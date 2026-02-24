@@ -1,0 +1,16 @@
+{
+  "nav_delta": {
+    "type": "scalar",
+    "expected": 45000.0,
+    "tolerance_abs": 5000.0
+  },
+  "delta_pct": {
+    "type": "scalar",
+    "expected": 0.0001,
+    "tolerance_pct": 0.5
+  },
+  "within_tolerance": {
+    "type": "boolean",
+    "expected": true
+  }
+}

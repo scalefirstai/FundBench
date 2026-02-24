@@ -1,0 +1,91 @@
+id: OPS-02
+tier: 1
+domain: investment_operations
+skill: fx_trade_processing
+title: FX Trade Processing and Base Currency Conversion
+human_time_minutes: 20
+data_requirements:
+- view: investment_or_security
+  filter:
+    accession_no: ${TASK_ACCESSION_NO}
+  columns:
+  - name
+  - cusip
+  - currency_cd
+  - exchange_rate
+  - value_usd
+  - balance
+  limit: 30
+- view: fx_rates
+  filter:
+    date: ${TASK_DATE}
+  columns:
+  - currency_pair
+  - spot_rate
+task_params:
+  TASK_ACCESSION_NO: 0001234567-24-012345
+  TASK_DATE: '2024-09-30'
+  TASK_SERIES_ID: S000028023
+task_prompt: 'You are processing FX conversions for {{ synthetic_fund_alias }}.
+
+
+  Holdings:
+
+  {{ data_json(''investment_or_security'') }}
+
+
+  H.15 FX rates:
+
+  {{ data_json(''fx_rates'') }}
+
+
+  Tasks:
+
+  1. Convert all non-USD holdings to USD using H.15 cross-rates.
+
+  2. Compare to N-PORT reported value_usd for each position.
+
+  3. Identify positions where the FX rate differs by more than 0.1%.
+
+  4. Compute total USD impact of rate differences.
+
+
+  Output:
+
+  - fx_deviations_found: <count of positions with >0.1% deviation>
+
+  - total_usd_impact: <total impact in USD>'
+gold_answers:
+  fx_deviations_found:
+    type: scalar
+    expected: 3
+    tolerance_abs: 1
+  total_usd_impact:
+    type: scalar
+    expected: 8500.0
+    tolerance_abs: 1000.0
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: FX conversion accuracy
+    points: 3
+    auto_gradeable: false
+    notes: Verify cross-rate calculation methodology
+  - id: r2
+    description: Deviation identification
+    points: 4
+    auto_gradeable: true
+    checks:
+    - abs(fx_deviations_found - 3) <= 1
+  - id: r3
+    description: Total USD impact
+    points: 3
+    auto_gradeable: true
+    checks:
+    - abs(total_usd_impact - 8500.0) <= 1000
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Atlas International Equity Fund

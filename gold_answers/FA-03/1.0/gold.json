@@ -1,0 +1,11 @@
+{
+  "implied_expense_ratio": {
+    "type": "scalar",
+    "expected": 0.0045,
+    "tolerance_abs": 0.0005
+  },
+  "exceeds_threshold": {
+    "type": "boolean",
+    "expected": false
+  }
+}

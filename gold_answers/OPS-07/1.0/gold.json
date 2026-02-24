@@ -1,0 +1,11 @@
+{
+  "primary_result": {
+    "type": "scalar",
+    "expected": 100000.0,
+    "tolerance_abs": 1000.0
+  },
+  "verification_flag": {
+    "type": "boolean",
+    "expected": true
+  }
+}

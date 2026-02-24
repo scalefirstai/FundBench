@@ -1,0 +1,87 @@
+id: FA-02
+tier: 1
+domain: fund_accounting
+skill: share_class_nav_allocation
+title: Share Class NAV Allocation
+human_time_minutes: 20
+data_requirements:
+- view: fund_reported_info
+  filter:
+    series_id: ${TASK_SERIES_ID}
+    period_of_report: ${TASK_PERIOD}
+  columns:
+  - accession_no
+  - series_name
+  - net_assets
+  - net_asset_val
+- view: fund_structure
+  filter:
+    series_id: ${TASK_SERIES_ID}
+  columns:
+  - series_name
+  - fund_type
+  - total_net_assets_mon1
+  - total_net_assets_mon2
+  - total_net_assets_mon3
+task_params:
+  TASK_SERIES_ID: S000025654
+  TASK_PERIOD: '2024-09-30'
+task_prompt: 'You are a fund accountant at {{ synthetic_fund_alias }}.
+
+
+  Fund-level data:
+
+  {{ data_json(''fund_reported_info'') }}
+
+
+  Fund structure:
+
+  {{ data_json(''fund_structure'') }}
+
+
+  Tasks:
+
+  1. Using the fund structure data, identify all share classes and their relative AUM.
+
+  2. Allocate the fund-level NAV (net_assets) to each share class pro-rata based on AUM.
+
+  3. Compute NAV per share for each class.
+
+  4. Verify that per-class allocations sum back to the fund-level NAV.
+
+
+  Output: A table with columns [share_class, aum, allocation_pct, allocated_nav, nav_per_share] and a verification that the
+  sum matches.'
+gold_answers:
+  allocation_table:
+    type: table
+    row_count: 3
+    tolerance_pct: 0.001
+  sum_matches:
+    type: boolean
+    expected: true
+evaluation:
+  method: rubric_decomposed
+  max_score: 10
+  rubrics:
+  - id: r1
+    description: Correct pro-rata allocation
+    points: 3
+    auto_gradeable: true
+    checks:
+    - allocation_table.row_count == 3
+  - id: r2
+    description: NAV/share per class within tolerance
+    points: 4
+    auto_gradeable: false
+    notes: Verify NAV per share for each class within +-$0.001
+  - id: r3
+    description: Cross-check sums correctly
+    points: 3
+    auto_gradeable: true
+    checks:
+    - sum_matches == true
+anti_contamination:
+  min_filing_date: '2024-01-01'
+  rotate_params_quarterly: true
+  synthetic_fund_alias: Meridian Multi-Share Growth Fund
