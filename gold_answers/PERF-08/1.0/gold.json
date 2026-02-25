@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "percentile_rank": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 85,
+    "tolerance_abs": 5.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "quartile": {
+    "type": "scalar",
+    "expected": 1,
+    "tolerance_abs": 0.0
+  },
+  "peer_median_return": {
+    "type": "scalar",
+    "expected": 9.45,
+    "tolerance_abs": 0.5
+  },
+  "excess_vs_median": {
+    "type": "scalar",
+    "expected": 3.0,
+    "tolerance_abs": 0.5
   }
 }

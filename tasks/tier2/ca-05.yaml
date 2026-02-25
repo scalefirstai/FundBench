@@ -4,42 +4,93 @@ domain: corporate_actions
 skill: spinoff
 title: Spin-Off Position and Cost Basis Allocation
 human_time_minutes: 55
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000019154
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  PARENT_SHARES: 50000
+  PARENT_COST_BASIS: 80.00
+  SPINOFF_RATIO_NEW: 1
+  SPINOFF_RATIO_EXISTING: 5
+  PARENT_POST_PRICE: 72.00
+  SPINOFF_PRICE: 18.00
+  FMV_ALLOCATION_PCT: 0.80
 task_prompt: 'You are a senior fund operations analyst working on Keystone Total Return.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Spin-Off Position and Cost Basis Allocation
+  Keystone Total Return holds shares of ParentCo Global, which has announced a tax-free
+  spin-off of its technology division into a new publicly traded entity called SpinTech
+  Inc. Existing ParentCo shareholders will receive shares of SpinTech based on a fixed
+  distribution ratio. The fund must compute the new position in SpinTech, reallocate
+  cost basis between the parent and spun-off entity using fair market value (FMV)
+  allocation, and verify that total cost basis is preserved.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Position and Spin-Off Parameters:
+
+  - ParentCo shares held by the fund: 50,000
+
+  - Original cost basis per ParentCo share: $80.00
+
+  - Spin-off distribution ratio: 1 share of SpinTech for every 5 shares of ParentCo (1:5)
+
+  - ParentCo post-spin-off market price: $72.00 per share
+
+  - SpinTech initial market price: $18.00 per share
+
+  - FMV allocation to ParentCo (parent): 80% (0.80)
+
+  - FMV allocation to SpinTech (spinoff): 20% (1 - 0.80 = 0.20)
+
+
+  Tasks:
+
+  1. Calculate the number of SpinTech shares the fund will receive from the spin-off.
+     Use the formula: spinoff_shares = PARENT_SHARES / SPINOFF_RATIO_EXISTING x SPINOFF_RATIO_NEW.
+
+  2. Calculate the new per-share cost basis for the ParentCo position after the spin-off.
+     The original cost basis is allocated based on FMV percentages. Use the formula:
+     parent_new_basis = PARENT_COST_BASIS x FMV_ALLOCATION_PCT.
+
+  3. Calculate the per-share cost basis for the SpinTech position. The remaining portion
+     of the original cost basis is allocated to the spin-off shares, adjusted for the
+     distribution ratio. Use the formula:
+     spinoff_basis = (PARENT_COST_BASIS x (1 - FMV_ALLOCATION_PCT)) / (SPINOFF_RATIO_NEW / SPINOFF_RATIO_EXISTING).
+
+  4. Verify that total cost basis is preserved after the spin-off. The total original
+     cost basis (PARENT_SHARES x PARENT_COST_BASIS) should equal the sum of the new
+     parent total basis (PARENT_SHARES x parent_new_basis) plus the new spinoff total
+     basis (spinoff_shares x spinoff_basis). Report total_basis_preserved as true if
+     these amounts are equal, false otherwise.
+
+  5. Explain the methodology for FMV-based cost basis allocation in a tax-free spin-off
+     under IRS Section 355 and why basis preservation is critical for accurate tax
+     lot tracking.
+
+
+  Provide your answer as:
+
+  - spinoff_shares: <number of SpinTech shares received>
+
+  - parent_new_basis: <new per-share cost basis for ParentCo in USD>
+
+  - spinoff_basis: <per-share cost basis for SpinTech in USD>
+
+  - total_basis_preserved: <true or false>'
 gold_answers:
-  primary_result:
+  spinoff_shares:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 10000
+    tolerance_abs: 1.0
+  parent_new_basis:
+    type: scalar
+    expected: 64.00
+    tolerance_abs: 0.10
+  spinoff_basis:
+    type: scalar
+    expected: 80.00
+    tolerance_abs: 0.10
+  total_basis_preserved:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +98,28 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Spin-off share entitlement calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(spinoff_shares - 10000) <= 1.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct corporate_actions methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Parent company new cost basis calculation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(parent_new_basis - 64.00) <= 0.10
+  - id: r3
+    description: Spin-off entity cost basis calculation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(spinoff_basis - 80.00) <= 0.10
+  - id: r4
+    description: Basis preservation verification and IRS Section 355 methodology
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent confirms total basis is preserved, explains FMV allocation methodology under IRS Section 355, and discusses tax lot tracking implications
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

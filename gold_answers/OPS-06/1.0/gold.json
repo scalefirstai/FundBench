@@ -1,10 +1,20 @@
 {
-  "primary_result": {
+  "fund_a_shares": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 40000,
+    "tolerance_abs": 1.0
   },
-  "verification_flag": {
+  "fund_b_shares": {
+    "type": "scalar",
+    "expected": 35000,
+    "tolerance_abs": 1.0
+  },
+  "fund_c_shares": {
+    "type": "scalar",
+    "expected": 25000,
+    "tolerance_abs": 1.0
+  },
+  "allocation_fair": {
     "type": "boolean",
     "expected": true
   }

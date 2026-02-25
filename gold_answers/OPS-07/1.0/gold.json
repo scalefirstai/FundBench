@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "settlement_amount": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 7500000,
+    "tolerance_abs": 100.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "breaks_found": {
+    "type": "scalar",
+    "expected": 2,
+    "tolerance_abs": 0.0
+  },
+  "reconciliation_match_rate": {
+    "type": "scalar",
+    "expected": 85.0,
+    "tolerance_abs": 5.0
   }
 }

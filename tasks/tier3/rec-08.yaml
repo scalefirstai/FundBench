@@ -4,77 +4,182 @@ domain: reconciliation
 skill: otc_triparty
 title: OTC Derivatives Tri-Party Reconciliation
 human_time_minutes: 180
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000033415
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Timberline Commodities.
+  DERIVATIVES:
+    - id: 'IRS-001'
+      type: 'Interest Rate Swap'
+      notional: 50000000
+      fund_valuation: 12000000
+      counterparty_valuation: 11500000
+      triparty_valuation: 11800000
+      collateral_posted: 12500000
+    - id: 'CDS-002'
+      type: 'Credit Default Swap'
+      notional: 30000000
+      fund_valuation: -5500000
+      counterparty_valuation: -5800000
+      triparty_valuation: -5600000
+      collateral_received: 5800000
+    - id: 'FXF-003'
+      type: 'FX Forward'
+      notional: 25000000
+      fund_valuation: 3200000
+      counterparty_valuation: 2900000
+      triparty_valuation: 3100000
+      collateral_posted: 3500000
+    - id: 'IRS-004'
+      type: 'Interest Rate Swap'
+      notional: 75000000
+      fund_valuation: -8500000
+      counterparty_valuation: -8500000
+      triparty_valuation: -8500000
+      collateral_received: 8850000
+    - id: 'TRS-005'
+      type: 'Total Return Swap'
+      notional: 40000000
+      fund_valuation: 15800000
+      counterparty_valuation: 15200000
+      triparty_valuation: 15500000
+      collateral_posted: 16500000
+  DISPUTE_THRESHOLD_PCT: 5.0
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive
+  tri-party reconciliation of OTC derivative positions for Timberline Commodities.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  Timberline Commodities maintains a portfolio of over-the-counter (OTC) derivative
+  instruments that are valued independently by three parties: the fund''s internal
+  pricing team, the counterparty (dealer bank), and an independent tri-party valuation
+  agent. Reconciling these three valuations is a critical control process required
+  under ISDA documentation, Dodd-Frank margin requirements, and the fund''s risk
+  management framework.
 
 
-  Data provided:
-
-  {% for view in [''investment_or_security'', ''fund_reported_info'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
+  When the percentage difference between the fund''s valuation and the counterparty''s
+  valuation exceeds the dispute threshold, a formal valuation dispute must be raised
+  under the ISDA Credit Support Annex (CSA) dispute resolution mechanism. The tri-party
+  agent''s valuation serves as the independent reference for dispute resolution.
 
 
-  Task: OTC Derivatives Tri-Party Reconciliation
+  OTC Derivative Portfolio:
+
+  | Trade ID  | Type                  | Notional       | Fund Valuation  | Counterparty Valuation | Tri-Party Valuation | Collateral         |
+
+  |-----------|-----------------------|----------------|-----------------|------------------------|---------------------|--------------------|
+
+  | IRS-001   | Interest Rate Swap    | $50,000,000    | $12,000,000     | $11,500,000            | $11,800,000         | Posted: $12,500,000|
+
+  | CDS-002   | Credit Default Swap   | $30,000,000    | -$5,500,000     | -$5,800,000            | -$5,600,000         | Received: $5,800,000|
+
+  | FXF-003   | FX Forward            | $25,000,000    | $3,200,000      | $2,900,000             | $3,100,000          | Posted: $3,500,000 |
+
+  | IRS-004   | Interest Rate Swap    | $75,000,000    | -$8,500,000     | -$8,500,000            | -$8,500,000         | Received: $8,850,000|
+
+  | TRS-005   | Total Return Swap     | $40,000,000    | $15,800,000     | $15,200,000            | $15,500,000         | Posted: $16,500,000|
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Dispute Threshold: 5.0% (a dispute is raised when the absolute percentage difference
+  between fund and counterparty valuations exceeds this threshold, calculated as:
+  abs(fund_valuation - counterparty_valuation) / abs(fund_valuation) x 100)
+
+
+  Tasks:
+
+  1. Compute the total gross exposure of the derivative portfolio. Sum the absolute
+     values of all fund valuations:
+     total_exposure = sum of abs(fund_valuation) for all derivatives.
+     Report as total_exposure.
+
+  2. For each derivative, compute the absolute percentage difference between the fund
+     and counterparty valuations using the formula:
+     pct_diff = abs(fund_valuation - counterparty_valuation) / abs(fund_valuation) x 100.
+     Identify all derivatives where pct_diff exceeds the 5.0% dispute threshold.
+     Report the count of derivatives in dispute as valuation_disputes.
+
+  3. Analyze the collateral adequacy for the portfolio:
+     a. Compute total collateral posted (sum of collateral_posted for positive-value trades):
+        total_posted = $12,500,000 + $3,500,000 + $16,500,000 = total.
+     b. Compute total collateral received (sum of collateral_received for negative-value trades):
+        total_received = $5,800,000 + $8,850,000 = total.
+     c. Compute net collateral position: net_collateral = total_posted - total_received.
+     d. Compute net derivative exposure: net_exposure = sum of all fund valuations (with signs).
+     e. Compute collateral coverage ratio:
+        collateral_coverage_ratio = net_collateral / abs(net_exposure).
+        A ratio above 1.0 indicates over-collateralization; below 1.0 indicates under-collateralization.
+     Report as collateral_coverage_ratio.
+
+  4. Determine whether the portfolio is fully reconciled (all three valuations agree
+     within the dispute threshold for every position). Report fully_reconciled as true
+     if zero disputes exist, false otherwise.
+
+  5. Prepare a comprehensive tri-party reconciliation report that addresses:
+     a. Summary of valuation comparison across all three parties for each derivative.
+     b. For each disputed position, document the valuation gap, assess which party''s
+        valuation is closest to the tri-party agent, and recommend whether the fund
+        should accept the counterparty''s valuation or escalate the dispute.
+     c. Collateral adequacy assessment including whether margin calls should be issued
+        or excess collateral should be returned.
+     d. Recommendations for improving the valuation reconciliation process, including
+        model alignment discussions with counterparties, valuation input standardization,
+        and frequency of tri-party valuations.
+     e. Regulatory compliance considerations under Dodd-Frank uncleared margin rules
+        and ISDA CSA dispute resolution procedures.
+
+
+  Provide your answer as:
+
+  - total_exposure: <total gross exposure in USD>
+
+  - valuation_disputes: <number of derivatives exceeding the dispute threshold>
+
+  - collateral_coverage_ratio: <ratio of net collateral to absolute net exposure>
+
+  - fully_reconciled: <true or false>'
 gold_answers:
-  primary_result:
+  total_exposure:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
+    expected: 45000000
+    tolerance_abs: 1000000.0
+  valuation_disputes:
+    type: scalar
+    expected: 2
+    tolerance_abs: 0.0
+  collateral_coverage_ratio:
+    type: scalar
+    expected: 1.05
+    tolerance_abs: 0.05
+  fully_reconciled:
     type: boolean
-    expected: true
+    expected: false
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct total gross exposure calculation from absolute fund valuations
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_exposure - 45000000) <= 1000000.0
+  - id: r2
+    description: Accurate identification of valuation disputes exceeding the 5% threshold
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
-  - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of reconciliation analysis, correct application of industry standards
+    - abs(valuation_disputes - 2) <= 0.0
   - id: r3
-    description: Completeness and deliverable quality
+    description: Correct collateral coverage ratio calculation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(collateral_coverage_ratio - 1.05) <= 0.05
+  - id: r4
+    description: Tri-party reconciliation methodology including dispute resolution, regulatory compliance, and process recommendations
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify the report addresses ISDA CSA dispute resolution procedures for CDS-002 and FXF-003, assesses collateral adequacy with margin call recommendations, discusses Dodd-Frank uncleared margin rules, and provides actionable process improvements for valuation model alignment
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

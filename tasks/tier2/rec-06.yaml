@@ -4,42 +4,123 @@ domain: reconciliation
 skill: aged_break
 title: Aged Break Investigation Protocol
 human_time_minutes: 60
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000011563
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Highland Multi-Strategy.
+  BREAKS:
+    - id: 'BRK-001'
+      description: 'Missing coupon payment - Bond XYZ'
+      amount: 450000
+      age_days: 85
+      category: 'income'
+      priority: 'high'
+    - id: 'BRK-002'
+      description: 'FX rate discrepancy - EUR/USD'
+      amount: 125000
+      age_days: 45
+      category: 'fx'
+      priority: 'medium'
+    - id: 'BRK-003'
+      description: 'Failed trade settlement - Equity ABC'
+      amount: 890000
+      age_days: 62
+      category: 'settlement'
+      priority: 'high'
+    - id: 'BRK-004'
+      description: 'Dividend withholding tax variance'
+      amount: 75000
+      age_days: 28
+      category: 'tax'
+      priority: 'low'
+    - id: 'BRK-005'
+      description: 'Corporate action shares mismatch'
+      amount: 340000
+      age_days: 15
+      category: 'corporate_action'
+      priority: 'medium'
+    - id: 'BRK-006'
+      description: 'Custodian fee overbilling'
+      amount: 870000
+      age_days: 5
+      category: 'fees'
+      priority: 'medium'
+  AGING_THRESHOLD_DAYS: 30
+task_prompt: 'You are a senior fund operations analyst conducting the monthly aged break
+  review for Highland Multi-Strategy.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Aged Break Investigation Protocol
+  Highland Multi-Strategy maintains a reconciliation break log that tracks all unresolved
+  discrepancies between the fund''s internal records and external counterparties
+  (custodians, brokers, administrators). Breaks that remain unresolved beyond the aging
+  threshold require escalated investigation, prioritized resolution plans, and potential
+  financial reserve considerations. Your task is to analyze the current break inventory,
+  apply aging and prioritization criteria, and recommend a resolution protocol.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Current Break Inventory:
+
+  | Break ID  | Description                              | Amount     | Age (Days) | Category         | Priority |
+
+  |-----------|------------------------------------------|------------|------------|------------------|----------|
+
+  | BRK-001   | Missing coupon payment - Bond XYZ        | $450,000   | 85         | Income           | High     |
+
+  | BRK-002   | FX rate discrepancy - EUR/USD             | $125,000   | 45         | FX               | Medium   |
+
+  | BRK-003   | Failed trade settlement - Equity ABC     | $890,000   | 62         | Settlement       | High     |
+
+  | BRK-004   | Dividend withholding tax variance         | $75,000    | 28         | Tax              | Low      |
+
+  | BRK-005   | Corporate action shares mismatch          | $340,000   | 15         | Corporate Action | Medium   |
+
+  | BRK-006   | Custodian fee overbilling                 | $870,000   | 5          | Fees             | Medium   |
+
+
+  Aging Threshold: 30 days
+
+
+  Tasks:
+
+  1. Compute the total value of all outstanding breaks by summing the amount column:
+     total_break_value = sum of all break amounts.
+
+  2. Identify breaks that exceed the 30-day aging threshold. Count the number of breaks
+     where age_days > AGING_THRESHOLD_DAYS and report as breaks_over_30_days.
+
+  3. Determine the highest priority break for immediate resolution. Prioritize using
+     these criteria in order: (a) priority level (high > medium > low), (b) break amount
+     (larger amounts take precedence), (c) age in days (older breaks take precedence).
+     Identify the break ID of the highest priority break as highest_priority_break.
+
+  4. Assess whether a recovery action is recommended. If any break exceeds both the
+     30-day aging threshold and $100,000 in value, a formal recovery process should be
+     initiated. Report recovery_recommended as true or false.
+
+  5. For each aged break (over 30 days), provide a detailed investigation protocol that
+     includes: root cause hypothesis, counterparty to contact, expected resolution timeline,
+     and whether a financial reserve should be established.
+
+
+  Provide your answer as:
+
+  - total_break_value: <sum of all break amounts in USD>
+
+  - breaks_over_30_days: <count of breaks exceeding 30-day threshold>
+
+  - highest_priority_break: <break ID of the highest priority break>
+
+  - recovery_recommended: <true or false>'
 gold_answers:
-  primary_result:
+  total_break_value:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 2750000
+    tolerance_abs: 50000.0
+  breaks_over_30_days:
+    type: scalar
+    expected: 3
+    tolerance_abs: 0.0
+  recovery_recommended:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +128,27 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct total break value computation across all six breaks
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(total_break_value - 2750000) <= 50000.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct reconciliation methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Accurate identification of aged breaks exceeding 30-day threshold
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(breaks_over_30_days - 3) <= 0.0
+  - id: r3
+    description: Correct prioritization identifying BRK-003 as highest priority break
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent identifies BRK-003 as the highest priority break based on its high priority level, largest dollar amount ($890,000), and significant aging (62 days). Accept if agent provides a reasonable prioritization framework that surfaces BRK-003.
+  - id: r4
+    description: Investigation protocol quality and resolution recommendations for aged breaks
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent provides actionable investigation protocols for each of the three aged breaks (BRK-001, BRK-002, BRK-003) including root cause hypotheses, counterparty contacts, resolution timelines, and reserve recommendations
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

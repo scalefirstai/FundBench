@@ -4,65 +4,161 @@ domain: performance
 skill: brinson_attribution
 title: Brinson Performance Attribution
 human_time_minutes: 55
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000007903
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  SECTORS:
+  - name: 'Equities'
+    portfolio_weight: 0.50
+    benchmark_weight: 0.40
+    portfolio_return: 0.076
+    benchmark_return: 0.065
+  - name: 'Fixed Income'
+    portfolio_weight: 0.20
+    benchmark_weight: 0.30
+    portfolio_return: 0.034
+    benchmark_return: 0.028
+  - name: 'Real Estate'
+    portfolio_weight: 0.20
+    benchmark_weight: 0.20
+    portfolio_return: 0.050
+    benchmark_return: 0.042
+  - name: 'Cash'
+    portfolio_weight: 0.10
+    benchmark_weight: 0.10
+    portfolio_return: 0.016
+    benchmark_return: 0.012
 task_prompt: 'You are a senior fund operations analyst working on Timberline Commodities.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Brinson Performance Attribution
+  Timberline Commodities is a multi-asset fund that is benchmarked against a composite
+  index. You must perform a Brinson-Fachler performance attribution analysis to
+  decompose the fund''s active return into allocation, selection, and interaction
+  effects across four asset class sectors.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Portfolio and Benchmark Data (single-period returns):
+
+
+  Sector: Equities
+
+  - Portfolio weight: 50.0% | Benchmark weight: 40.0%
+
+  - Portfolio return: 7.60% | Benchmark return: 6.50%
+
+
+  Sector: Fixed Income
+
+  - Portfolio weight: 20.0% | Benchmark weight: 30.0%
+
+  - Portfolio return: 3.40% | Benchmark return: 2.80%
+
+
+  Sector: Real Estate
+
+  - Portfolio weight: 20.0% | Benchmark weight: 20.0%
+
+  - Portfolio return: 5.00% | Benchmark return: 4.20%
+
+
+  Sector: Cash
+
+  - Portfolio weight: 10.0% | Benchmark weight: 10.0%
+
+  - Portfolio return: 1.60% | Benchmark return: 1.20%
+
+
+  Tasks:
+
+  1. Compute the total portfolio return as the weighted sum of sector portfolio returns:
+     R_p = sum(wp_i * rp_i) for all sectors.
+
+  2. Compute the total benchmark return as the weighted sum of sector benchmark returns:
+     R_b = sum(wb_i * rb_i) for all sectors.
+
+  3. Compute the Brinson-Fachler allocation effect for each sector and in total.
+     The allocation effect for sector i is:
+     allocation_i = (wp_i - wb_i) * (rb_i - R_b)
+     where R_b is the total benchmark return computed in step 2.
+     Sum across all sectors to get the total allocation effect.
+     Report as a percentage (e.g., 0.37 means 0.37%).
+
+  4. Compute the Brinson-Fachler selection effect for each sector and in total.
+     The selection effect for sector i is:
+     selection_i = wb_i * (rp_i - rb_i)
+     Sum across all sectors to get the total selection effect.
+     Report as a percentage.
+
+  5. Compute the interaction effect for each sector and in total.
+     The interaction effect for sector i is:
+     interaction_i = (wp_i - wb_i) * (rp_i - rb_i)
+     Sum across all sectors to get the total interaction effect.
+     Report as a percentage.
+
+  6. Verify that total active return = allocation + selection + interaction.
+     Report the total active return as a percentage.
+
+  7. Explain the Brinson-Fachler attribution methodology, including the economic
+     interpretation of each component (allocation measures the impact of over/under-weighting
+     sectors, selection measures security selection skill within sectors, and interaction
+     captures the cross-effect).
+
+
+  Provide your answer as:
+
+  - allocation_effect: <total allocation effect as a percentage>
+
+  - selection_effect: <total selection effect as a percentage>
+
+  - interaction_effect: <total interaction effect as a percentage>
+
+  - total_active_return: <total active return as a percentage>'
 gold_answers:
-  primary_result:
+  allocation_effect:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 0.37
+    tolerance_abs: 0.05
+  selection_effect:
+    type: scalar
+    expected: 0.82
+    tolerance_abs: 0.05
+  interaction_effect:
+    type: scalar
+    expected: 0.05
+    tolerance_abs: 0.05
+  total_active_return:
+    type: scalar
+    expected: 1.24
+    tolerance_abs: 0.1
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Allocation effect computation correct across all sectors
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(allocation_effect - 0.37) <= 0.05
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct performance methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Selection effect computation correct across all sectors
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(selection_effect - 0.82) <= 0.05
+  - id: r3
+    description: Total active return and interaction effect correct with verification
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_active_return - 1.24) <= 0.1
+    - abs(interaction_effect - 0.05) <= 0.05
+  - id: r4
+    description: Attribution methodology explanation including economic interpretation of each component
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains the Brinson-Fachler framework correctly, distinguishes allocation (weight differences) from selection (return differences within benchmark weights), and describes the interaction term as the joint effect of overweighting sectors where the portfolio also outperforms
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

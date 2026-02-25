@@ -4,65 +4,99 @@ domain: fund_accounting
 skill: management_fee_accrual
 title: Management Fee Accrual Calculation
 human_time_minutes: 35
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000002848
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Alpine Growth Partners.
+  ANNUAL_FEE_RATE: 0.0085
+  AVERAGE_NAV: 850000000
+  ACCRUAL_DAYS: 92
+  DAYS_IN_YEAR: 365
+  SHARES_OUTSTANDING: 50000000
+task_prompt: 'You are a senior fund accountant responsible for computing the quarterly management fee
+  accrual for Alpine Growth Partners.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''fund_structure''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
+  Alpine Growth Partners charges an annual management fee based on average net asset value.
+  You must compute the daily accrual, the total fee for the quarter, and allocate the fee
+  on a per-share basis.
 
 
-  Task: Management Fee Accrual Calculation
+  Fund Parameters:
+
+  - Annual management fee rate: 0.85% (0.0085)
+
+  - Average NAV for the quarter: $850,000,000
+
+  - Number of accrual days in the quarter: 92
+
+  - Day-count convention: Actual/365
+
+  - Shares outstanding: 50,000,000
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Tasks:
+
+  1. Compute the daily management fee accrual using the formula:
+     daily_accrual = AVERAGE_NAV x ANNUAL_FEE_RATE / DAYS_IN_YEAR.
+
+  2. Compute the total quarterly management fee by multiplying the daily accrual
+     by the number of accrual days in the quarter (92 days).
+
+  3. Compute the management fee per share by dividing the total quarterly fee
+     by the number of shares outstanding.
+
+  4. Describe the methodology used, including the day-count convention and
+     why daily accrual is the standard approach for management fees in open-end funds.
+
+
+  Provide your answer as:
+
+  - daily_accrual: <daily management fee accrual in USD>
+
+  - quarter_total: <total quarterly management fee in USD>
+
+  - fee_per_share: <management fee allocated per share in USD>'
 gold_answers:
-  primary_result:
+  daily_accrual:
     type: scalar
-    expected: 100000.0
+    expected: 19794.52
+    tolerance_abs: 50.0
+  quarter_total:
+    type: scalar
+    expected: 1821096.0
     tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+  fee_per_share:
+    type: scalar
+    expected: 0.0364
+    tolerance_abs: 0.001
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Daily accrual accuracy
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(daily_accrual - 19794.52) <= 50
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct fund_accounting methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Quarterly total fee computation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(quarter_total - 1821096.0) <= 1000
+  - id: r3
+    description: Methodology explanation including day-count convention and accrual rationale
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains Actual/365 day-count convention and rationale for daily accrual in open-end fund context
+  - id: r4
+    description: Per-share fee allocation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(fee_per_share - 0.0364) <= 0.001
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

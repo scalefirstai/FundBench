@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "daily_pnl": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 175000,
+    "tolerance_abs": 100.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "variation_margin": {
+    "type": "scalar",
+    "expected": 175000,
+    "tolerance_abs": 100.0
+  },
+  "total_exposure": {
+    "type": "scalar",
+    "expected": 22675000,
+    "tolerance_abs": 1000.0
   }
 }

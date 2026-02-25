@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "reportable_positions": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 18,
+    "tolerance_abs": 1
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "aggregate_market_value": {
+    "type": "scalar",
+    "expected": 425000000,
+    "tolerance_abs": 5000000
+  },
+  "form_sections_complete": {
+    "type": "scalar",
+    "expected": 4,
+    "tolerance_abs": 0
   }
 }

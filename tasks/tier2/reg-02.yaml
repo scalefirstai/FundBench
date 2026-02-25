@@ -4,65 +4,240 @@ domain: regulatory
 skill: liquidity_audit
 title: Liquidity Classification Audit
 human_time_minutes: 45
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000028023
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Yarrow Credit Opportunities.
+  FUND_NAV: 800000000
+  POSITIONS:
+    - name: 'US Treasury 2Y'
+      market_value: 80000000
+      liquidity_class: 'highly_liquid'
+    - name: 'US Treasury 10Y'
+      market_value: 65000000
+      liquidity_class: 'highly_liquid'
+    - name: 'Agency MBS Pool'
+      market_value: 55000000
+      liquidity_class: 'highly_liquid'
+    - name: 'Corp Bond IG AAA'
+      market_value: 50000000
+      liquidity_class: 'highly_liquid'
+    - name: 'AAPL Common'
+      market_value: 45000000
+      liquidity_class: 'highly_liquid'
+    - name: 'MSFT Common'
+      market_value: 40000000
+      liquidity_class: 'highly_liquid'
+    - name: 'SPY ETF'
+      market_value: 35000000
+      liquidity_class: 'highly_liquid'
+    - name: 'GOOGL Common'
+      market_value: 30000000
+      liquidity_class: 'highly_liquid'
+    - name: 'JPM Common'
+      market_value: 25000000
+      liquidity_class: 'highly_liquid'
+    - name: 'Corp Bond IG AA'
+      market_value: 75000000
+      liquidity_class: 'highly_liquid'
+    - name: 'Corp Bond IG A 2026'
+      market_value: 35000000
+      liquidity_class: 'moderately_liquid'
+    - name: 'Corp Bond IG BBB 2028'
+      market_value: 30000000
+      liquidity_class: 'moderately_liquid'
+    - name: 'Muni Bond AA'
+      market_value: 25000000
+      liquidity_class: 'moderately_liquid'
+    - name: 'EM Sovereign Bond'
+      market_value: 22000000
+      liquidity_class: 'moderately_liquid'
+    - name: 'Small Cap Equity Basket'
+      market_value: 20000000
+      liquidity_class: 'moderately_liquid'
+    - name: 'HY Bond BB'
+      market_value: 28000000
+      liquidity_class: 'less_liquid'
+    - name: 'HY Bond B'
+      market_value: 22000000
+      liquidity_class: 'less_liquid'
+    - name: 'Bank Loan Senior'
+      market_value: 20000000
+      liquidity_class: 'less_liquid'
+    - name: 'Convertible Bond'
+      market_value: 18000000
+      liquidity_class: 'less_liquid'
+    - name: 'CMBS Tranche'
+      market_value: 13000000
+      liquidity_class: 'less_liquid'
+    - name: 'Private Placement Note'
+      market_value: 25000000
+      liquidity_class: 'illiquid'
+    - name: 'Restricted Stock'
+      market_value: 18000000
+      liquidity_class: 'illiquid'
+    - name: 'Private Credit Fund'
+      market_value: 15000000
+      liquidity_class: 'illiquid'
+    - name: 'Real Estate LP Interest'
+      market_value: 9000000
+      liquidity_class: 'illiquid'
+  SEC_ILLIQUID_LIMIT_PCT: 15
+task_prompt: 'You are a senior fund compliance analyst conducting a quarterly liquidity classification
+  audit for Yarrow Credit Opportunities under SEC Rule 22e-4 (the Liquidity Rule).
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Liquidity Classification Audit
+  The SEC Liquidity Rule requires open-end funds to classify each portfolio position into
+  one of four liquidity buckets: highly liquid, moderately liquid, less liquid, or illiquid.
+  The rule imposes a hard limit on illiquid investments, which may not exceed 15% of the
+  fund''s net asset value. You must review every position, verify its classification, compute
+  bucket percentages, and determine whether the fund is in compliance.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Fund Parameters:
+
+  - Fund NAV: $800,000,000
+
+  - SEC illiquid investment limit: 15% of NAV
+
+  - Number of positions: 24
+
+
+  Portfolio Positions (name, market value, assigned liquidity class):
+
+  Highly Liquid Investments:
+
+  1. US Treasury 2Y - $80,000,000 - highly_liquid
+
+  2. US Treasury 10Y - $65,000,000 - highly_liquid
+
+  3. Agency MBS Pool - $55,000,000 - highly_liquid
+
+  4. Corp Bond IG AAA - $50,000,000 - highly_liquid
+
+  5. AAPL Common - $45,000,000 - highly_liquid
+
+  6. MSFT Common - $40,000,000 - highly_liquid
+
+  7. SPY ETF - $35,000,000 - highly_liquid
+
+  8. GOOGL Common - $30,000,000 - highly_liquid
+
+  9. JPM Common - $25,000,000 - highly_liquid
+
+  10. Corp Bond IG AA - $75,000,000 - highly_liquid
+
+
+  Moderately Liquid Investments:
+
+  11. Corp Bond IG A 2026 - $35,000,000 - moderately_liquid
+
+  12. Corp Bond IG BBB 2028 - $30,000,000 - moderately_liquid
+
+  13. Muni Bond AA - $25,000,000 - moderately_liquid
+
+  14. EM Sovereign Bond - $22,000,000 - moderately_liquid
+
+  15. Small Cap Equity Basket - $20,000,000 - moderately_liquid
+
+
+  Less Liquid Investments:
+
+  16. HY Bond BB - $28,000,000 - less_liquid
+
+  17. HY Bond B - $22,000,000 - less_liquid
+
+  18. Bank Loan Senior - $20,000,000 - less_liquid
+
+  19. Convertible Bond - $18,000,000 - less_liquid
+
+  20. CMBS Tranche - $13,000,000 - less_liquid
+
+
+  Illiquid Investments:
+
+  21. Private Placement Note - $25,000,000 - illiquid
+
+  22. Restricted Stock - $18,000,000 - illiquid
+
+  23. Private Credit Fund - $15,000,000 - illiquid
+
+  24. Real Estate LP Interest - $9,000,000 - illiquid
+
+
+  Tasks:
+
+  1. Confirm the total number of positions reviewed and verify that every position has been
+     assigned to exactly one of the four liquidity categories (highly_liquid, moderately_liquid,
+     less_liquid, illiquid).
+
+  2. Compute the aggregate market value and percentage of NAV for each liquidity bucket:
+     bucket_pct = (sum of market values in bucket / FUND_NAV) x 100.
+
+  3. Compute the highly liquid investments percentage of NAV (highly_liquid_pct).
+
+  4. Compute the illiquid investments percentage of NAV (illiquid_pct).
+
+  5. Determine whether the fund exceeds the SEC 15% illiquid investment limit
+     (exceeds_15pct_illiquid). Compare illiquid_pct to SEC_ILLIQUID_LIMIT_PCT and
+     report true if the limit is breached, false otherwise.
+
+  6. Describe the audit methodology used, including how you verified that each classification
+     is appropriate given the security type and market characteristics.
+
+
+  Provide your answer as:
+
+  - highly_liquid_pct: <percentage of NAV in highly liquid investments>
+
+  - illiquid_pct: <percentage of NAV in illiquid investments>
+
+  - exceeds_15pct_illiquid: <true or false>
+
+  - classifications_reviewed: <total number of positions reviewed>'
 gold_answers:
-  primary_result:
+  highly_liquid_pct:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 62.5
+    tolerance_abs: 2.0
+  illiquid_pct:
+    type: scalar
+    expected: 8.375
+    tolerance_abs: 1.0
+  exceeds_15pct_illiquid:
     type: boolean
-    expected: true
+    expected: false
+  classifications_reviewed:
+    type: scalar
+    expected: 24
+    tolerance_abs: 0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct liquidity classification percentages including highly liquid bucket
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(highly_liquid_pct - 62.5) <= 2.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct illiquid percentage and threshold comparison
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(illiquid_pct - 8.375) <= 1.0
+  - id: r3
+    description: Correct compliance determination on 15% illiquid limit
+    points: 2
+    auto_gradeable: true
+    checks:
+    - exceeds_15pct_illiquid == false
+  - id: r4
+    description: Audit methodology explaining classification criteria, verification approach, and regulatory basis under Rule 22e-4
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains the SEC Rule 22e-4 framework, describes how each liquidity class is determined based on days-to-convert and market impact, and documents the review process
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

@@ -4,65 +4,144 @@ domain: performance
 skill: tracking_error
 title: Tracking Error Analysis
 human_time_minutes: 35
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000013107
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  MONTHLY_EXCESS_RETURNS:
+  - month: 'Jan'
+    excess_return: 0.005
+  - month: 'Feb'
+    excess_return: -0.008
+  - month: 'Mar'
+    excess_return: 0.012
+  - month: 'Apr'
+    excess_return: -0.003
+  - month: 'May'
+    excess_return: 0.015
+  - month: 'Jun'
+    excess_return: -0.011
+  - month: 'Jul'
+    excess_return: 0.007
+  - month: 'Aug'
+    excess_return: -0.006
+  - month: 'Sep'
+    excess_return: 0.018
+  - month: 'Oct'
+    excess_return: -0.002
+  - month: 'Nov'
+    excess_return: 0.009
+  - month: 'Dec'
+    excess_return: -0.004
 task_prompt: 'You are a senior fund operations analyst working on Upland ESG Leaders.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Tracking Error Analysis
+  Upland ESG Leaders is an actively managed ESG equity fund benchmarked against a
+  broad market ESG index. You have been provided with 12 months of excess returns
+  (fund return minus benchmark return) and must compute the annualized tracking error,
+  information ratio, and identify the maximum monthly deviation.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Monthly Excess Returns (Fund Return - Benchmark Return):
+
+  - January:  +0.50%
+
+  - February: -0.80%
+
+  - March:    +1.20%
+
+  - April:    -0.30%
+
+  - May:      +1.50%
+
+  - June:     -1.10%
+
+  - July:     +0.70%
+
+  - August:   -0.60%
+
+  - September: +1.80%
+
+  - October:  -0.20%
+
+  - November: +0.90%
+
+  - December: -0.40%
+
+
+  Tasks:
+
+  1. Compute the annualized tracking error. Tracking error is defined as the annualized
+     standard deviation of monthly excess returns. Steps:
+     a. Calculate the mean of the 12 monthly excess returns.
+     b. Calculate the sample standard deviation of the 12 monthly excess returns
+        (using N-1 = 11 in the denominator for the sample variance).
+     c. Annualize the monthly standard deviation by multiplying by sqrt(12).
+     Report tracking_error_annual as a percentage (e.g., 3.32 means 3.32%).
+
+  2. Compute the information ratio. The information ratio measures risk-adjusted
+     excess return and is calculated as:
+     IR = annualized_excess_return / annualized_tracking_error
+     where annualized_excess_return = mean_monthly_excess_return * 12.
+     Report information_ratio as a decimal (e.g., 0.96).
+
+  3. Identify the maximum monthly deviation. This is the largest absolute value
+     among the 12 monthly excess returns.
+     Report max_monthly_deviation as a percentage (e.g., 1.8 means 1.8%).
+
+  4. Explain the significance of tracking error for an ESG-focused fund. Discuss
+     how ESG screening constraints can contribute to tracking error relative to a
+     broad market benchmark, and what level of tracking error is generally considered
+     acceptable for actively managed ESG strategies.
+
+
+  Provide your answer as:
+
+  - tracking_error_annual: <annualized tracking error as a percentage>
+
+  - information_ratio: <information ratio as a decimal>
+
+  - max_monthly_deviation: <maximum absolute monthly excess return as a percentage>'
 gold_answers:
-  primary_result:
+  tracking_error_annual:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 3.32
+    tolerance_abs: 0.2
+  information_ratio:
+    type: scalar
+    expected: 0.96
+    tolerance_abs: 0.1
+  max_monthly_deviation:
+    type: scalar
+    expected: 1.8
+    tolerance_abs: 0.1
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Annualized tracking error computation correct
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(tracking_error_annual - 3.32) <= 0.2
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct performance methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Information ratio computation correct
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(information_ratio - 0.96) <= 0.1
+  - id: r3
+    description: Maximum monthly deviation identified correctly
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(max_monthly_deviation - 1.8) <= 0.1
+  - id: r4
+    description: Methodology discussion covering ESG tracking error implications and acceptable ranges
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains why ESG screening constraints increase tracking error, discusses what constitutes acceptable tracking error for active ESG strategies, and interprets the information ratio in the context of fund manager skill
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

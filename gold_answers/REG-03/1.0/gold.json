@@ -1,11 +1,16 @@
 {
-  "primary_result": {
+  "required_fields_populated": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 45,
+    "tolerance_abs": 2
   },
-  "verification_flag": {
+  "validation_errors": {
+    "type": "scalar",
+    "expected": 3,
+    "tolerance_abs": 1
+  },
+  "xml_schema_valid": {
     "type": "boolean",
-    "expected": true
+    "expected": false
   }
 }

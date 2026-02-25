@@ -2,67 +2,118 @@ id: OPS-05
 tier: 2
 domain: investment_operations
 skill: failed_trade
-title: Failed Trade Resolution
+title: Failed Trade Cost Analysis
 human_time_minutes: 45
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000002848
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  TRADE_VALUE: 5000000
+  FAIL_DAYS: 3
+  DAILY_FAIL_CHARGE_BPS: 2
+  REPLACEMENT_PRICE_IMPACT_BPS: 15
+  FUNDING_RATE: 0.055
 task_prompt: 'You are a senior fund operations analyst working on Pinehill Dividend Select.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Failed Trade Resolution
+  Pinehill Dividend Select executed a buy trade that has failed to settle for three
+  consecutive business days. The counterparty has not delivered the securities, and
+  you must quantify the total cost of the settlement failure to the fund. This
+  includes direct fail charges imposed by the clearinghouse, the estimated market
+  impact cost of sourcing a replacement trade, and the funding cost of capital tied
+  up during the fail period.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Failed Trade Parameters:
+
+  - Original trade value (notional): $5,000,000
+
+  - Number of business days the trade has failed: 3
+
+  - Daily fail charge rate: 2 basis points per day (applied to trade value)
+
+  - Replacement price impact estimate: 15 basis points (one-time cost to re-source
+    the securities in the open market)
+
+  - Funding rate for tied-up capital: 5.5% annualized (ACT/360 day count convention)
+
+
+  Tasks:
+
+  1. Calculate the cumulative fail charge incurred over the fail period. Use the formula:
+     fail_charge = TRADE_VALUE x (DAILY_FAIL_CHARGE_BPS / 10000) x FAIL_DAYS.
+
+  2. Calculate the estimated replacement cost, representing the market impact of
+     having to re-source the securities at a worse price. Use the formula:
+     replacement_cost = TRADE_VALUE x (REPLACEMENT_PRICE_IMPACT_BPS / 10000).
+
+  3. Calculate the funding cost of having capital committed but undelivered during
+     the fail period. Use ACT/360 day count convention:
+     funding_cost = TRADE_VALUE x FUNDING_RATE x (FAIL_DAYS / 360).
+
+  4. Calculate the total cost of the settlement failure by summing all three
+     components:
+     total_fail_cost = fail_charge + replacement_cost + funding_cost.
+
+  5. Describe the resolution procedure for a failed trade, including escalation steps
+     (counterparty notification, broker intervention, potential buy-in procedures),
+     the role of the DTCC in U.S. equity settlement failures, and any regulatory
+     reporting obligations under SEC Rule 204.
+
+
+  Provide your answer as:
+
+  - fail_charge: <cumulative fail charges in USD>
+
+  - replacement_cost: <estimated replacement cost in USD>
+
+  - funding_cost: <funding cost of tied-up capital in USD>
+
+  - total_fail_cost: <total cost of settlement failure in USD>'
 gold_answers:
-  primary_result:
+  fail_charge:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 3000
+    tolerance_abs: 50.0
+  replacement_cost:
+    type: scalar
+    expected: 7500
+    tolerance_abs: 100.0
+  funding_cost:
+    type: scalar
+    expected: 2292
+    tolerance_abs: 50.0
+  total_fail_cost:
+    type: scalar
+    expected: 12792
+    tolerance_abs: 200.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Fail charge calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(fail_charge - 3000) <= 50.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct investment_operations methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Replacement cost calculation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(replacement_cost - 7500) <= 100.0
+  - id: r3
+    description: Total fail cost including funding cost
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_fail_cost - 12792) <= 200.0
+  - id: r4
+    description: Resolution procedure discussion covering escalation, DTCC role, and regulatory obligations
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent describes the escalation process (counterparty notification, broker buy-in), explains the DTCC role in settlement, and references SEC Rule 204 obligations for settlement failures
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "votes_cast": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 15,
+    "tolerance_abs": 0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "policy_aligned_pct": {
+    "type": "scalar",
+    "expected": 86.7,
+    "tolerance_abs": 2
+  },
+  "deviations_from_policy": {
+    "type": "scalar",
+    "expected": 2,
+    "tolerance_abs": 0
+  },
+  "iss_agreement_rate": {
+    "type": "scalar",
+    "expected": 86.7,
+    "tolerance_abs": 2
   }
 }

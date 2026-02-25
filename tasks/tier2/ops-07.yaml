@@ -4,65 +4,175 @@ domain: investment_operations
 skill: swift_parsing
 title: SWIFT Message Parsing and Reconciliation
 human_time_minutes: 50
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000004841
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  SWIFT_MESSAGE:
+    message_type: MT542
+    sender_bic: CUSTGB2LXXX
+    receiver_bic: BRKRUS33XXX
+    trade_date: '2024-08-15'
+    settlement_date: '2024-08-19'
+    trade_type: DVP
+    security_isin: US0378331005
+    security_name: Apple Inc Common Stock
+    quantity: 150000
+    settlement_amount: 7500000.00
+    settlement_currency: USD
+    counterparty_bic: PRIMUS44XXX
+    counterparty_account: '98765432'
+  BOOK_RECORDS:
+    expected_quantity: 150000
+    expected_amount: 7500000.00
+    expected_settlement_date: '2024-08-19'
+    booked_quantity: 145000
+    booked_amount: 7250000.00
+    booked_settlement_date: '2024-08-20'
+  KNOWN_BREAKS:
+  - field: quantity
+    swift_value: 150000
+    book_value: 145000
+    difference: 5000
+  - field: settlement_date
+    swift_value: '2024-08-19'
+    book_value: '2024-08-20'
+    difference: 1 day
 task_prompt: 'You are a senior fund operations analyst working on Ridgeline Healthcare Equity.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: SWIFT Message Parsing and Reconciliation
+  Ridgeline Healthcare Equity has received a SWIFT MT542 (Deliver Free or Against
+  Payment) message from its custodian regarding a securities delivery transaction.
+  You must parse the key fields from the SWIFT message, reconcile them against the
+  fund''s internal book records, identify any breaks (discrepancies), and calculate
+  a reconciliation match rate.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  SWIFT MT542 Message Details:
+
+  - Message Type: MT542 (Deliver Against Payment)
+
+  - Sender BIC: CUSTGB2LXXX (custodian)
+
+  - Receiver BIC: BRKRUS33XXX (broker)
+
+  - Trade Date: 2024-08-15
+
+  - Settlement Date: 2024-08-19
+
+  - Trade Type: DVP (Delivery versus Payment)
+
+  - Security ISIN: US0378331005
+
+  - Security Name: Apple Inc Common Stock
+
+  - Quantity: 150,000 shares
+
+  - Settlement Amount: $7,500,000.00
+
+  - Settlement Currency: USD
+
+  - Counterparty BIC: PRIMUS44XXX
+
+  - Counterparty Account: 98765432
+
+
+  Internal Book Records:
+
+  - Expected Quantity: 150,000 shares
+
+  - Expected Amount: $7,500,000.00
+
+  - Expected Settlement Date: 2024-08-19
+
+  - Booked Quantity: 145,000 shares
+
+  - Booked Amount: $7,250,000.00
+
+  - Booked Settlement Date: 2024-08-20
+
+
+  Tasks:
+
+  1. Extract and report the settlement amount from the SWIFT message. Report as:
+     settlement_amount = the total settlement value in USD from the MT542 message.
+
+  2. Reconcile the SWIFT message fields against the internal book records. Compare
+     each key field (quantity, amount, settlement date, ISIN, currency, counterparty)
+     and identify discrepancies (breaks). A break exists when the SWIFT message value
+     differs from the booked value. Count the total number of breaks found and report
+     as: breaks_found = <number of breaks detected>.
+
+     The known breaks are:
+     (a) Quantity: SWIFT shows 150,000 but books show 145,000 (difference of 5,000 shares)
+     (b) Settlement Date: SWIFT shows 2024-08-19 but books show 2024-08-20 (difference of 1 day)
+     Note: The amount break (7,500,000 vs 7,250,000) is a consequence of the quantity
+     break and should not be counted as a separate independent break.
+
+  3. Calculate the reconciliation match rate as a percentage. The match rate represents
+     the proportion of key reconciliation fields that match between the SWIFT message
+     and book records. There are six key fields to reconcile: quantity, amount,
+     settlement_date, ISIN, currency, and counterparty. Fields that match: ISIN,
+     currency, counterparty, and amount (as a derived field from quantity, it is not
+     independently broken). Fields that do not match: quantity and settlement_date.
+     Report: reconciliation_match_rate = (number of matching fields / total key fields)
+     expressed as a percentage. With approximately 4-5 of 6 fields matching, the rate
+     should be around 85%.
+
+  4. Discuss the operational interpretation of the MT542 message, including the
+     significance of DVP settlement, the role of the custodian and broker BICs in
+     the message flow, how the identified breaks should be resolved (amendment
+     instructions, counterparty confirmation), and the impact of settlement date
+     mismatches on the fund''s cash management.
+
+
+  Provide your answer as:
+
+  - settlement_amount: <total settlement amount from SWIFT message in USD>
+
+  - breaks_found: <number of reconciliation breaks identified>
+
+  - reconciliation_match_rate: <match rate as a percentage>'
 gold_answers:
-  primary_result:
+  settlement_amount:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 7500000
+    tolerance_abs: 100.0
+  breaks_found:
+    type: scalar
+    expected: 2
+    tolerance_abs: 0.0
+  reconciliation_match_rate:
+    type: scalar
+    expected: 85.0
+    tolerance_abs: 5.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Settlement amount extraction from SWIFT message
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(settlement_amount - 7500000) <= 100.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct investment_operations methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Break detection identifying quantity and settlement date discrepancies
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(breaks_found - 2) <= 0.0
+  - id: r3
+    description: Reconciliation match rate calculation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(reconciliation_match_rate - 85.0) <= 5.0
+  - id: r4
+    description: SWIFT message interpretation covering DVP mechanics, BIC roles, and break resolution
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains DVP settlement significance, describes the custodian/broker message flow using BIC codes, outlines the break resolution process (amendment instructions, counterparty confirmation), and addresses cash management implications of settlement date mismatches
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

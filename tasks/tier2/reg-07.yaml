@@ -4,65 +4,273 @@ domain: regulatory
 skill: proxy_voting
 title: Proxy Voting Policy Compliance Check
 human_time_minutes: 40
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000038765
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Edgewood Private Credit.
+  PROXY_VOTES:
+    - company: 'TechCorp Inc'
+      proposal: 'Elect Board Director - John Smith'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'TechCorp Inc'
+      proposal: 'Ratify Auditor - Deloitte'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'PharmaCo Ltd'
+      proposal: 'Say-on-Pay Advisory Vote'
+      iss_recommendation: 'AGAINST'
+      fund_policy: 'AGAINST'
+      vote_cast: 'AGAINST'
+      deviation_from_policy: false
+    - company: 'PharmaCo Ltd'
+      proposal: 'Shareholder Proposal - Climate Risk Disclosure'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'AGAINST'
+      deviation_from_policy: true
+      deviation_reason: 'Board already implementing adequate climate disclosure framework'
+    - company: 'EnergyPlus Corp'
+      proposal: 'Approve Equity Incentive Plan'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'EnergyPlus Corp'
+      proposal: 'Elect Board Director - Jane Doe'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'RetailGroup Inc'
+      proposal: 'Approve Merger Agreement'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'RetailGroup Inc'
+      proposal: 'Advisory Vote on Golden Parachute'
+      iss_recommendation: 'AGAINST'
+      fund_policy: 'AGAINST'
+      vote_cast: 'FOR'
+      deviation_from_policy: true
+      deviation_reason: 'Compensation package deemed reasonable relative to merger value'
+    - company: 'FinanceBank Corp'
+      proposal: 'Elect Board Director - Mark Lee'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'FinanceBank Corp'
+      proposal: 'Ratify Auditor - PwC'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'IndustrialCo'
+      proposal: 'Shareholder Proposal - Board Diversity'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'IndustrialCo'
+      proposal: 'Amend Articles of Incorporation'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'HealthTech Inc'
+      proposal: 'Elect Board Director - Sarah Chen'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'HealthTech Inc'
+      proposal: 'Approve Stock Repurchase Program'
+      iss_recommendation: 'FOR'
+      fund_policy: 'FOR'
+      vote_cast: 'FOR'
+      deviation_from_policy: false
+    - company: 'MediaGroup Ltd'
+      proposal: 'Say-on-Pay Frequency'
+      iss_recommendation: 'ANNUAL'
+      fund_policy: 'ANNUAL'
+      vote_cast: 'ANNUAL'
+      deviation_from_policy: false
+task_prompt: 'You are a governance and compliance analyst conducting a proxy voting policy
+  compliance review for Edgewood Private Credit Fund.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
+  Under SEC Rule 206(4)-6 and Form N-PX requirements, registered investment advisers must
+  adopt and implement written proxy voting policies, vote proxies in the best interest of
+  clients, and disclose their voting records. Funds typically establish voting guidelines
+  aligned with proxy advisory services such as ISS (Institutional Shareholder Services).
+  When the fund deviates from its stated policy, the deviation must be documented with a
+  rationale. Compliance must review all votes, identify deviations, and compute alignment
+  rates with both the internal policy and ISS recommendations.
 
-  {{ data_json(view) }}
 
-  {% endfor %}
-
-
-  Task: Proxy Voting Policy Compliance Check
+  Proxy Voting Record (15 votes across 7 portfolio companies):
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Vote 1: TechCorp Inc - Elect Board Director - John Smith
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 2: TechCorp Inc - Ratify Auditor - Deloitte
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 3: PharmaCo Ltd - Say-on-Pay Advisory Vote
+
+  ISS Recommendation: AGAINST | Fund Policy: AGAINST | Vote Cast: AGAINST | Deviation: No
+
+
+  Vote 4: PharmaCo Ltd - Shareholder Proposal - Climate Risk Disclosure
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: AGAINST | Deviation: Yes
+
+  Reason: Board already implementing adequate climate disclosure framework
+
+
+  Vote 5: EnergyPlus Corp - Approve Equity Incentive Plan
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 6: EnergyPlus Corp - Elect Board Director - Jane Doe
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 7: RetailGroup Inc - Approve Merger Agreement
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 8: RetailGroup Inc - Advisory Vote on Golden Parachute
+
+  ISS Recommendation: AGAINST | Fund Policy: AGAINST | Vote Cast: FOR | Deviation: Yes
+
+  Reason: Compensation package deemed reasonable relative to merger value
+
+
+  Vote 9: FinanceBank Corp - Elect Board Director - Mark Lee
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 10: FinanceBank Corp - Ratify Auditor - PwC
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 11: IndustrialCo - Shareholder Proposal - Board Diversity
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 12: IndustrialCo - Amend Articles of Incorporation
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 13: HealthTech Inc - Elect Board Director - Sarah Chen
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 14: HealthTech Inc - Approve Stock Repurchase Program
+
+  ISS Recommendation: FOR | Fund Policy: FOR | Vote Cast: FOR | Deviation: No
+
+
+  Vote 15: MediaGroup Ltd - Say-on-Pay Frequency
+
+  ISS Recommendation: ANNUAL | Fund Policy: ANNUAL | Vote Cast: ANNUAL | Deviation: No
+
+
+  Tasks:
+
+  1. Count the total number of proxy votes cast during the review period (votes_cast).
+
+  2. Calculate the policy alignment rate (policy_aligned_pct). This is the percentage
+     of votes where the vote cast matched the fund''s stated policy.
+     Formula: policy_aligned_pct = (number of policy-aligned votes / total votes) x 100.
+
+  3. Count the number of deviations from the fund''s stated voting policy
+     (deviations_from_policy). A deviation occurs when the vote cast differs from the
+     fund policy position.
+
+  4. Calculate the ISS agreement rate (iss_agreement_rate). This is the percentage of
+     votes where the vote cast matched the ISS recommendation.
+     Formula: iss_agreement_rate = (number of ISS-aligned votes / total votes) x 100.
+
+  5. For each deviation identified, evaluate whether the documented rationale is
+     adequate under SEC Rule 206(4)-6, considering fiduciary duty, best interest
+     of shareholders, and the materiality of the governance issue.
+
+
+  Provide your answer as:
+
+  - votes_cast: <total number of proxy votes>
+
+  - policy_aligned_pct: <percentage of votes aligned with fund policy>
+
+  - deviations_from_policy: <number of votes deviating from policy>
+
+  - iss_agreement_rate: <percentage of votes matching ISS recommendation>'
 gold_answers:
-  primary_result:
+  votes_cast:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 15
+    tolerance_abs: 0
+  policy_aligned_pct:
+    type: scalar
+    expected: 86.7
+    tolerance_abs: 2
+  deviations_from_policy:
+    type: scalar
+    expected: 2
+    tolerance_abs: 0
+  iss_agreement_rate:
+    type: scalar
+    expected: 86.7
+    tolerance_abs: 2
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct total vote count and tabulation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(votes_cast - 15) <= 0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct policy compliance rate and ISS agreement rate
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(policy_aligned_pct - 86.7) <= 2
+    - abs(iss_agreement_rate - 86.7) <= 2
+  - id: r3
+    description: Correct identification of policy deviations
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(deviations_from_policy - 2) <= 0
+  - id: r4
+    description: Governance analysis covering deviation rationale adequacy, fiduciary duty considerations, and Form N-PX disclosure requirements
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent evaluates each deviation rationale against SEC Rule 206(4)-6 standards, discusses fiduciary duty implications, assesses whether documented reasons demonstrate best-interest analysis, and references Form N-PX reporting obligations
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

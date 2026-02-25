@@ -4,65 +4,200 @@ domain: performance
 skill: factor_decomposition
 title: Factor Decomposition Analysis
 human_time_minutes: 50
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000003861
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  MONTHLY_DATA:
+  - month: 'Jan'
+    fund_return: 0.035
+    market_return: 0.030
+    size_factor: 0.008
+    value_factor: -0.005
+  - month: 'Feb'
+    fund_return: -0.018
+    market_return: -0.020
+    size_factor: -0.003
+    value_factor: 0.007
+  - month: 'Mar'
+    fund_return: 0.042
+    market_return: 0.035
+    size_factor: 0.012
+    value_factor: -0.008
+  - month: 'Apr'
+    fund_return: -0.008
+    market_return: -0.005
+    size_factor: 0.002
+    value_factor: 0.004
+  - month: 'May'
+    fund_return: 0.028
+    market_return: 0.025
+    size_factor: 0.006
+    value_factor: -0.003
+  - month: 'Jun'
+    fund_return: -0.015
+    market_return: -0.012
+    size_factor: -0.005
+    value_factor: 0.009
+  - month: 'Jul'
+    fund_return: 0.038
+    market_return: 0.032
+    size_factor: 0.010
+    value_factor: -0.006
+  - month: 'Aug'
+    fund_return: -0.022
+    market_return: -0.018
+    size_factor: -0.004
+    value_factor: 0.005
+  - month: 'Sep'
+    fund_return: 0.045
+    market_return: 0.038
+    size_factor: 0.015
+    value_factor: -0.010
+  - month: 'Oct'
+    fund_return: -0.005
+    market_return: -0.003
+    size_factor: 0.001
+    value_factor: 0.003
+  - month: 'Nov'
+    fund_return: 0.032
+    market_return: 0.028
+    size_factor: 0.007
+    value_factor: -0.004
+  - month: 'Dec'
+    fund_return: -0.012
+    market_return: -0.010
+    size_factor: -0.002
+    value_factor: 0.006
 task_prompt: 'You are a senior fund operations analyst working on Valleyview Municipal Bond.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Factor Decomposition Analysis
+  Valleyview Municipal Bond fund has 12 months of return data along with three risk
+  factor return series: a broad market factor, a size factor (SMB -- Small Minus Big),
+  and a value factor (HML -- High Minus Low). You must perform a multi-factor regression
+  analysis to decompose the fund''s returns into systematic factor exposures and
+  an idiosyncratic alpha component.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Monthly Return Data:
+
+
+  Month | Fund Return | Market Return | Size Factor (SMB) | Value Factor (HML)
+
+  Jan   |  +3.50%     |  +3.00%       |  +0.80%           |  -0.50%
+
+  Feb   |  -1.80%     |  -2.00%       |  -0.30%           |  +0.70%
+
+  Mar   |  +4.20%     |  +3.50%       |  +1.20%           |  -0.80%
+
+  Apr   |  -0.80%     |  -0.50%       |  +0.20%           |  +0.40%
+
+  May   |  +2.80%     |  +2.50%       |  +0.60%           |  -0.30%
+
+  Jun   |  -1.50%     |  -1.20%       |  -0.50%           |  +0.90%
+
+  Jul   |  +3.80%     |  +3.20%       |  +1.00%           |  -0.60%
+
+  Aug   |  -2.20%     |  -1.80%       |  -0.40%           |  +0.50%
+
+  Sep   |  +4.50%     |  +3.80%       |  +1.50%           |  -1.00%
+
+  Oct   |  -0.50%     |  -0.30%       |  +0.10%           |  +0.30%
+
+  Nov   |  +3.20%     |  +2.80%       |  +0.70%           |  -0.40%
+
+  Dec   |  -1.20%     |  -1.00%       |  -0.20%           |  +0.60%
+
+
+  Tasks:
+
+  1. Perform a multiple linear regression of the fund''s monthly returns (dependent
+     variable) on the three factors (independent variables):
+     R_fund = alpha + beta_market * R_market + beta_size * SMB + beta_value * HML + epsilon
+     Use ordinary least squares (OLS) regression on the 12 monthly observations.
+
+  2. Report the market beta (beta_market), which measures the fund''s sensitivity
+     to the broad market factor.
+
+  3. Report the size exposure (beta_size), which measures the fund''s tilt toward
+     small-cap stocks (positive) or large-cap stocks (negative).
+
+  4. Report the value exposure (beta_value), which measures the fund''s tilt toward
+     value stocks (positive) or growth stocks (negative).
+
+  5. Compute the residual alpha. The regression intercept (alpha) represents the
+     monthly excess return not explained by the three factors. Annualize it by
+     multiplying by 12. Report residual_alpha_annual as a percentage.
+
+  6. Report the R-squared of the regression, which measures the proportion of the
+     fund''s return variance explained by the three factors.
+
+  7. Discuss the factor model methodology. Explain what each factor exposure implies
+     about the fund''s investment style and risk characteristics, and evaluate whether
+     the model provides an adequate fit for this fund.
+
+
+  Provide your answer as:
+
+  - market_beta: <beta coefficient for market factor>
+
+  - size_exposure: <beta coefficient for size factor>
+
+  - value_exposure: <beta coefficient for value factor>
+
+  - residual_alpha_annual: <annualized alpha as a percentage>
+
+  - r_squared: <R-squared of the regression, between 0 and 1>'
 gold_answers:
-  primary_result:
+  market_beta:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 1.12
+    tolerance_abs: 0.1
+  size_exposure:
+    type: scalar
+    expected: 0.35
+    tolerance_abs: 0.1
+  value_exposure:
+    type: scalar
+    expected: -0.22
+    tolerance_abs: 0.1
+  residual_alpha_annual:
+    type: scalar
+    expected: 1.8
+    tolerance_abs: 0.5
+  r_squared:
+    type: scalar
+    expected: 0.97
+    tolerance_abs: 0.05
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Factor exposure coefficients correct for market beta and size/value tilts
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(market_beta - 1.12) <= 0.1
+    - abs(size_exposure - 0.35) <= 0.1
+    - abs(value_exposure - -0.22) <= 0.1
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct performance methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Residual alpha estimation and annualization correct
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(residual_alpha_annual - 1.8) <= 0.5
+  - id: r3
+    description: Model fit quality assessment with R-squared reported
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(r_squared - 0.97) <= 0.05
+  - id: r4
+    description: Factor model methodology explanation including interpretation of exposures and model adequacy
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains what market beta greater than 1 implies (amplified market exposure), interprets the positive size tilt and negative value tilt in terms of investment style (small-cap growth orientation), and evaluates whether the high R-squared indicates the three-factor model captures most of the return variation
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

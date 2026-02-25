@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "tender_premium_pct": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 7.22,
+    "tolerance_abs": 0.1
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "shares_tendered": {
+    "type": "scalar",
+    "expected": 120000,
+    "tolerance_abs": 1.0
+  },
+  "gross_proceeds": {
+    "type": "scalar",
+    "expected": 6240000,
+    "tolerance_abs": 100.0
+  },
+  "realized_gain": {
+    "type": "scalar",
+    "expected": 2040000,
+    "tolerance_abs": 1000.0
   }
 }

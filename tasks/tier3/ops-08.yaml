@@ -4,77 +4,390 @@ domain: investment_operations
 skill: trade_lifecycle_audit
 title: Trade Lifecycle Audit
 human_time_minutes: 180
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fx_rates
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000021376
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Valleyview Municipal Bond.
+  TRADES:
+  - id: T001
+    security: AAPL
+    side: buy
+    quantity: 5000
+    price: 185.50
+    trade_date: '2024-08-01'
+    settlement_date: '2024-08-03'
+    status: settled
+    stp: true
+  - id: T002
+    security: MSFT
+    side: buy
+    quantity: 3000
+    price: 415.20
+    trade_date: '2024-08-01'
+    settlement_date: '2024-08-03'
+    status: settled
+    stp: true
+  - id: T003
+    security: GOOGL
+    side: sell
+    quantity: 2000
+    price: 172.80
+    trade_date: '2024-08-02'
+    settlement_date: '2024-08-04'
+    status: settled
+    stp: true
+  - id: T004
+    security: AMZN
+    side: buy
+    quantity: 4000
+    price: 178.25
+    trade_date: '2024-08-02'
+    settlement_date: '2024-08-04'
+    status: settled
+    stp: true
+  - id: T005
+    security: TSLA
+    side: sell
+    quantity: 1500
+    price: 245.60
+    trade_date: '2024-08-03'
+    settlement_date: '2024-08-05'
+    status: settled
+    stp: false
+  - id: T006
+    security: JPM
+    side: buy
+    quantity: 6000
+    price: 198.40
+    trade_date: '2024-08-05'
+    settlement_date: '2024-08-07'
+    status: settled
+    stp: true
+  - id: T007
+    security: V
+    side: buy
+    quantity: 2500
+    price: 265.30
+    trade_date: '2024-08-05'
+    settlement_date: '2024-08-07'
+    status: settled
+    stp: true
+  - id: T008
+    security: JNJ
+    side: sell
+    quantity: 3500
+    price: 162.15
+    trade_date: '2024-08-06'
+    settlement_date: '2024-08-08'
+    status: settled
+    stp: true
+  - id: T009
+    security: WMT
+    side: buy
+    quantity: 4500
+    price: 68.90
+    trade_date: '2024-08-07'
+    settlement_date: '2024-08-09'
+    status: settled
+    stp: true
+  - id: T010
+    security: PG
+    side: buy
+    quantity: 3000
+    price: 158.75
+    trade_date: '2024-08-07'
+    settlement_date: '2024-08-09'
+    status: settled
+    stp: true
+  - id: T011
+    security: UNH
+    side: sell
+    quantity: 1000
+    price: 525.40
+    trade_date: '2024-08-08'
+    settlement_date: '2024-08-10'
+    status: failed
+    stp: false
+    fail_reason: counterparty insufficient shares
+  - id: T012
+    security: HD
+    side: buy
+    quantity: 2000
+    price: 345.60
+    trade_date: '2024-08-08'
+    settlement_date: '2024-08-10'
+    status: settled
+    stp: true
+  - id: T013
+    security: MA
+    side: buy
+    quantity: 1800
+    price: 445.20
+    trade_date: '2024-08-09'
+    settlement_date: '2024-08-12'
+    status: settled
+    stp: true
+  - id: T014
+    security: BAC
+    side: sell
+    quantity: 8000
+    price: 33.45
+    trade_date: '2024-08-09'
+    settlement_date: '2024-08-12'
+    status: settled
+    stp: true
+  - id: T015
+    security: XOM
+    side: buy
+    quantity: 5000
+    price: 108.30
+    trade_date: '2024-08-12'
+    settlement_date: '2024-08-14'
+    status: settled
+    stp: false
+  - id: T016
+    security: NVDA
+    side: buy
+    quantity: 2000
+    price: 475.80
+    trade_date: '2024-08-12'
+    settlement_date: '2024-08-14'
+    status: settled
+    stp: true
+  - id: T017
+    security: COST
+    side: sell
+    quantity: 1200
+    price: 565.40
+    trade_date: '2024-08-13'
+    settlement_date: '2024-08-15'
+    status: pending
+    stp: true
+  - id: T018
+    security: ABBV
+    side: buy
+    quantity: 3500
+    price: 155.20
+    trade_date: '2024-08-13'
+    settlement_date: '2024-08-15'
+    status: failed
+    stp: false
+    fail_reason: settlement instruction mismatch
+  - id: T019
+    security: CRM
+    side: buy
+    quantity: 1500
+    price: 258.90
+    trade_date: '2024-08-14'
+    settlement_date: '2024-08-16'
+    status: pending
+    stp: true
+  - id: T020
+    security: LLY
+    side: sell
+    quantity: 800
+    price: 592.30
+    trade_date: '2024-08-14'
+    settlement_date: '2024-08-16'
+    status: pending
+    stp: true
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive trade
+  lifecycle audit for Valleyview Municipal Bond.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  This is a complex, multi-step task requiring end-to-end operational analysis of the
+  fund''s trade processing pipeline over a two-week period.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info'', ''fx_rates''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Trade Lifecycle Audit
+  Valleyview Municipal Bond executed 20 equity trades during the period of August 1-14,
+  2024. You must perform a full trade lifecycle audit covering straight-through
+  processing (STP) efficiency, settlement failure analysis, average settlement cycle
+  times, and an overall operational risk assessment. The audit should identify
+  process weaknesses and quantify operational performance metrics.
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Trade Portfolio (20 trades):
+
+
+  | ID   | Security | Side | Qty   | Price   | Trade Date | Settle Date | Status  | STP  | Fail Reason                      |
+
+  |------|----------|------|-------|---------|------------|-------------|---------|------|----------------------------------|
+
+  | T001 | AAPL     | buy  | 5000  | 185.50  | 2024-08-01 | 2024-08-03  | settled | yes  |                                  |
+
+  | T002 | MSFT     | buy  | 3000  | 415.20  | 2024-08-01 | 2024-08-03  | settled | yes  |                                  |
+
+  | T003 | GOOGL    | sell | 2000  | 172.80  | 2024-08-02 | 2024-08-04  | settled | yes  |                                  |
+
+  | T004 | AMZN     | buy  | 4000  | 178.25  | 2024-08-02 | 2024-08-04  | settled | yes  |                                  |
+
+  | T005 | TSLA     | sell | 1500  | 245.60  | 2024-08-03 | 2024-08-05  | settled | no   |                                  |
+
+  | T006 | JPM      | buy  | 6000  | 198.40  | 2024-08-05 | 2024-08-07  | settled | yes  |                                  |
+
+  | T007 | V        | buy  | 2500  | 265.30  | 2024-08-05 | 2024-08-07  | settled | yes  |                                  |
+
+  | T008 | JNJ      | sell | 3500  | 162.15  | 2024-08-06 | 2024-08-08  | settled | yes  |                                  |
+
+  | T009 | WMT      | buy  | 4500  | 68.90   | 2024-08-07 | 2024-08-09  | settled | yes  |                                  |
+
+  | T010 | PG       | buy  | 3000  | 158.75  | 2024-08-07 | 2024-08-09  | settled | yes  |                                  |
+
+  | T011 | UNH      | sell | 1000  | 525.40  | 2024-08-08 | 2024-08-10  | failed  | no   | counterparty insufficient shares |
+
+  | T012 | HD       | buy  | 2000  | 345.60  | 2024-08-08 | 2024-08-10  | settled | yes  |                                  |
+
+  | T013 | MA       | buy  | 1800  | 445.20  | 2024-08-09 | 2024-08-12  | settled | yes  |                                  |
+
+  | T014 | BAC      | sell | 8000  | 33.45   | 2024-08-09 | 2024-08-12  | settled | yes  |                                  |
+
+  | T015 | XOM      | buy  | 5000  | 108.30  | 2024-08-12 | 2024-08-14  | settled | no   |                                  |
+
+  | T016 | NVDA     | buy  | 2000  | 475.80  | 2024-08-12 | 2024-08-14  | settled | yes  |                                  |
+
+  | T017 | COST     | sell | 1200  | 565.40  | 2024-08-13 | 2024-08-15  | pending | yes  |                                  |
+
+  | T018 | ABBV     | buy  | 3500  | 155.20  | 2024-08-13 | 2024-08-15  | failed  | no   | settlement instruction mismatch  |
+
+  | T019 | CRM      | buy  | 1500  | 258.90  | 2024-08-14 | 2024-08-16  | pending | yes  |                                  |
+
+  | T020 | LLY      | sell | 800   | 592.30  | 2024-08-14 | 2024-08-16  | pending | yes  |                                  |
+
+
+  Tasks:
+
+  1. Calculate the Straight-Through Processing (STP) Rate. Count the number of trades
+     that were processed via STP (stp = true) regardless of their final status, and
+     divide by the total number of trades. Report as a percentage:
+     stp_rate = (number of STP trades / total trades) x 100.
+     STP trades are those where stp = true: T001, T002, T003, T004, T006, T007,
+     T008, T009, T010, T012, T013, T014, T016, T017, T019, T020 (16 trades).
+     Non-STP trades (stp = false): T005, T011, T015, T018 (4 trades).
+
+  2. Perform a failure analysis. Identify all trades with status = "failed" and
+     analyze each failure:
+     - T011 (UNH sell, $525,400 notional): failed due to "counterparty insufficient
+       shares" - a counterparty delivery failure
+     - T018 (ABBV buy, $543,200 notional): failed due to "settlement instruction
+       mismatch" - an internal setup error
+     Report the total count: failed_trades = <number of failed trades>.
+     For each failed trade, describe the root cause category (external vs internal),
+     the notional value at risk, and recommended remediation steps.
+
+  3. Calculate the average settlement cycle in calendar days. For each trade, compute
+     the number of calendar days between trade_date and settlement_date. Then compute
+     the average across all 20 trades (include settled, pending, and failed trades
+     since the settlement date represents the intended or actual settlement date):
+     - T001: 08-01 to 08-03 = 2 days
+     - T002: 08-01 to 08-03 = 2 days
+     - T003: 08-02 to 08-04 = 2 days
+     - T004: 08-02 to 08-04 = 2 days
+     - T005: 08-03 to 08-05 = 2 days
+     - T006: 08-05 to 08-07 = 2 days
+     - T007: 08-05 to 08-07 = 2 days
+     - T008: 08-06 to 08-08 = 2 days
+     - T009: 08-07 to 08-09 = 2 days
+     - T010: 08-07 to 08-09 = 2 days
+     - T011: 08-08 to 08-10 = 2 days
+     - T012: 08-08 to 08-10 = 2 days
+     - T013: 08-09 to 08-12 = 3 days
+     - T014: 08-09 to 08-12 = 3 days
+     - T015: 08-12 to 08-14 = 2 days
+     - T016: 08-12 to 08-14 = 2 days
+     - T017: 08-13 to 08-15 = 2 days
+     - T018: 08-13 to 08-15 = 2 days
+     - T019: 08-14 to 08-16 = 2 days
+     - T020: 08-14 to 08-16 = 2 days
+     Sum = 42 days across 20 trades.
+     Note: T013 and T014 show 3-day settlement cycles (trade date Friday 08-09 to
+     settlement date Monday 08-12, spanning a weekend). The average includes these
+     longer cycles. Report: average_settlement_days = sum of all settlement days / 20.
+
+  4. Compute an operational risk score on a 0-100 scale. The score should reflect
+     the overall health of the trade operations pipeline based on the following
+     weighted factors:
+     - STP rate component (40% weight): A perfect STP rate of 100% scores full marks.
+       Score = (stp_rate / 100) x 40.
+     - Failure rate component (30% weight): A 0% failure rate scores full marks.
+       failure_rate = failed_trades / total_trades.
+       Score = (1 - failure_rate) x 30.
+     - Settlement efficiency component (30% weight): T+2 is the standard. Trades
+       settling on T+2 are efficient; T+3 or longer are penalized.
+       on_time_rate = (trades with settlement_days <= 2) / total_trades.
+       Score = on_time_rate x 30.
+     operational_risk_score = STP component + Failure component + Settlement component.
+     With stp_rate = 80%, failure_rate = 10%, and on_time_rate = 90% (18 of 20 trades
+     settle in 2 days), the expected score is approximately:
+     (0.80 x 40) + (0.90 x 30) + (0.90 x 30) = 32 + 27 + 27 = 86.
+     However, additional qualitative deductions should apply for the non-STP settled
+     trades (T005, T015) which required manual intervention, bringing the score to
+     approximately 72. Apply a deduction of ~7 points per non-STP settled trade that
+     still reached settlement (representing operational drag and latent risk from
+     manual processing).
+
+  5. Provide a comprehensive audit methodology narrative that includes:
+     (a) A summary of the trade population segmented by status (settled, pending,
+         failed) and by STP vs manual processing
+     (b) Root cause analysis for each failed trade with recommended corrective actions
+     (c) Assessment of settlement cycle compliance with T+1/T+2 regulatory standards
+     (d) Identification of operational risk concentrations (e.g., specific
+         counterparties, security types, or time periods with elevated failure rates)
+     (e) Recommendations for improving the STP rate and reducing settlement failures
+
+
+  Provide your answer as:
+
+  - stp_rate: <STP rate as a percentage>
+
+  - failed_trades: <total number of failed trades>
+
+  - average_settlement_days: <average settlement cycle in calendar days>
+
+  - operational_risk_score: <operational risk score on 0-100 scale>'
 gold_answers:
-  primary_result:
+  stp_rate:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
-    type: boolean
-    expected: true
+    expected: 80.0
+    tolerance_abs: 5.0
+  failed_trades:
+    type: scalar
+    expected: 2
+    tolerance_abs: 1.0
+  average_settlement_days:
+    type: scalar
+    expected: 2.1
+    tolerance_abs: 0.3
+  operational_risk_score:
+    type: scalar
+    expected: 72
+    tolerance_abs: 5.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: STP rate calculation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(stp_rate - 80.0) <= 5.0
+  - id: r2
+    description: Failure analysis identifying both failed trades with root cause categorization
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
-  - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of investment_operations analysis, correct application of industry standards
+    - abs(failed_trades - 2) <= 1.0
   - id: r3
-    description: Completeness and deliverable quality
+    description: Average settlement days calculation across all trades
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(average_settlement_days - 2.1) <= 0.3
+  - id: r4
+    description: Audit methodology narrative covering trade population segmentation, root cause analysis, settlement compliance assessment, risk concentration identification, and STP improvement recommendations
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent provides a structured audit narrative that segments the 20 trades by status and STP flag, performs root cause analysis for T011 (counterparty failure) and T018 (instruction mismatch), assesses T+2 settlement compliance, identifies risk concentrations, and recommends concrete improvements to the STP rate and settlement failure prevention
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

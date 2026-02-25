@@ -4,42 +4,210 @@ domain: regulatory
 skill: xbrl_crosscheck
 title: XBRL Financial Statement Cross-Check
 human_time_minutes: 55
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000021376
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Cliffside Macro Fund.
+  LINE_ITEMS:
+    - label: 'Total Assets'
+      xbrl_tag: 'us-gaap:Assets'
+      reported_value: 1250000000
+      xbrl_value: 1250000000
+      match: true
+    - label: 'Total Liabilities'
+      xbrl_tag: 'us-gaap:Liabilities'
+      reported_value: 70000000
+      xbrl_value: 70000000
+      match: true
+    - label: 'Net Assets'
+      xbrl_tag: 'us-gaap:NetAssetsOrFundBalances'
+      reported_value: 1180000000
+      xbrl_value: 1180000000
+      match: true
+    - label: 'Investment Securities at FV'
+      xbrl_tag: 'us-gaap:InvestmentsAtFairValue'
+      reported_value: 1150000000
+      xbrl_value: 1150000000
+      match: true
+    - label: 'Cash and Equivalents'
+      xbrl_tag: 'us-gaap:CashAndCashEquivalents'
+      reported_value: 85000000
+      xbrl_value: 85000000
+      match: true
+    - label: 'Receivables'
+      xbrl_tag: 'us-gaap:ReceivablesNet'
+      reported_value: 12000000
+      xbrl_value: 12000000
+      match: true
+    - label: 'Management Fees Payable'
+      xbrl_tag: 'us-gaap:ManagementFeePayable'
+      reported_value: 3500000
+      xbrl_value: 3200000
+      match: false
+      discrepancy: 300000
+    - label: 'Net Investment Income'
+      xbrl_tag: 'us-gaap:InvestmentIncomeNet'
+      reported_value: 28000000
+      xbrl_value: 28000000
+      match: true
+    - label: 'Realized Gains'
+      xbrl_tag: 'us-gaap:RealizedGainLoss'
+      reported_value: 45000000
+      xbrl_value: 45500000
+      match: false
+      discrepancy: 500000
+    - label: 'Unrealized Gains'
+      xbrl_tag: 'us-gaap:UnrealizedGainLoss'
+      reported_value: 62000000
+      xbrl_value: 62000000
+      match: true
+    - label: 'Total Expenses'
+      xbrl_tag: 'us-gaap:OperatingExpenses'
+      reported_value: 15000000
+      xbrl_value: 15000000
+      match: true
+    - label: 'Distributions to Shareholders'
+      xbrl_tag: 'us-gaap:DistributionsToShareholdersFromInvestmentIncome'
+      reported_value: 22000000
+      xbrl_value: 22000000
+      match: true
+    - label: 'Shares Outstanding'
+      xbrl_tag: 'us-gaap:CommonStockSharesOutstanding'
+      reported_value: 50000000
+      xbrl_value: 50050000
+      match: false
+      discrepancy: 50000
+    - label: 'NAV Per Share'
+      xbrl_tag: 'us-gaap:NetAssetValuePerShare'
+      reported_value: 23.60
+      xbrl_value: 23.60
+      match: true
+    - label: 'Total Return'
+      xbrl_tag: 'us-gaap:InvestmentCompanyTotalReturn'
+      reported_value: 0.0845
+      xbrl_value: 0.0845
+      match: true
+task_prompt: 'You are a regulatory reporting analyst performing an XBRL cross-check for
+  Cliffside Macro Fund''s financial statements.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
+  The SEC requires investment companies to file financial statements with inline XBRL
+  (eXtensible Business Reporting Language) tagging. Each financial line item must be
+  mapped to the appropriate US-GAAP XBRL taxonomy tag and the tagged value must match
+  the value in the human-readable financial statements. Discrepancies between the reported
+  values (in the financial statements) and the XBRL-tagged values indicate potential filing
+  errors that must be resolved before submission. Additionally, the balance sheet must
+  tie out: Total Assets must equal Total Liabilities plus Net Assets.
 
-  {{ data_json(view) }}
 
-  {% endfor %}
+  Financial Statement Line Items with XBRL Tags:
+
+  Below are 15 line items comparing the reported financial statement value to the XBRL-tagged
+  value. Your task is to identify matches and discrepancies.
 
 
-  Task: XBRL Financial Statement Cross-Check
+  Balance Sheet Items:
+
+  1. Total Assets - us-gaap:Assets
+     Reported: $1,250,000,000 | XBRL: $1,250,000,000
+
+  2. Total Liabilities - us-gaap:Liabilities
+     Reported: $70,000,000 | XBRL: $70,000,000
+
+  3. Net Assets - us-gaap:NetAssetsOrFundBalances
+     Reported: $1,180,000,000 | XBRL: $1,180,000,000
+
+  4. Investment Securities at FV - us-gaap:InvestmentsAtFairValue
+     Reported: $1,150,000,000 | XBRL: $1,150,000,000
+
+  5. Cash and Equivalents - us-gaap:CashAndCashEquivalents
+     Reported: $85,000,000 | XBRL: $85,000,000
+
+  6. Receivables - us-gaap:ReceivablesNet
+     Reported: $12,000,000 | XBRL: $12,000,000
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Liability Items:
+
+  7. Management Fees Payable - us-gaap:ManagementFeePayable
+     Reported: $3,500,000 | XBRL: $3,200,000
+
+
+  Income Statement Items:
+
+  8. Net Investment Income - us-gaap:InvestmentIncomeNet
+     Reported: $28,000,000 | XBRL: $28,000,000
+
+  9. Realized Gains - us-gaap:RealizedGainLoss
+     Reported: $45,000,000 | XBRL: $45,500,000
+
+  10. Unrealized Gains - us-gaap:UnrealizedGainLoss
+      Reported: $62,000,000 | XBRL: $62,000,000
+
+  11. Total Expenses - us-gaap:OperatingExpenses
+      Reported: $15,000,000 | XBRL: $15,000,000
+
+  12. Distributions to Shareholders - us-gaap:DistributionsToShareholdersFromInvestmentIncome
+      Reported: $22,000,000 | XBRL: $22,000,000
+
+
+  Share and Per-Share Data:
+
+  13. Shares Outstanding - us-gaap:CommonStockSharesOutstanding
+      Reported: 50,000,000 | XBRL: 50,050,000
+
+  14. NAV Per Share - us-gaap:NetAssetValuePerShare
+      Reported: $23.60 | XBRL: $23.60
+
+  15. Total Return - us-gaap:InvestmentCompanyTotalReturn
+      Reported: 0.0845 | XBRL: 0.0845
+
+
+  Tasks:
+
+  1. Compare each of the 15 line items and determine whether the reported value matches
+     the XBRL-tagged value. Count the number of items where the values match exactly
+     (matched_items).
+
+  2. Identify all discrepancies where the reported value differs from the XBRL value.
+     Count the total number of discrepancies found (discrepancies_found). For each
+     discrepancy, compute the absolute difference between reported and XBRL values.
+
+  3. Calculate the total discrepancy value (total_discrepancy_value) by summing the
+     absolute differences across all mismatched items.
+
+  4. Perform a balance sheet tie-out: verify whether Total Assets equals Total Liabilities
+     plus Net Assets using the reported values. Report balance_sheet_ties as true if the
+     equation holds, false otherwise. Use the reported values:
+     Assets ($1,250,000,000) = Liabilities ($70,000,000) + Net Assets ($1,180,000,000).
+
+  5. For each discrepancy found, explain the potential cause and regulatory impact of the
+     mismatch, and recommend the XBRL taxonomy correction approach.
+
+
+  Provide your answer as:
+
+  - matched_items: <number of line items where reported and XBRL values match>
+
+  - discrepancies_found: <number of line items with mismatches>
+
+  - total_discrepancy_value: <sum of absolute differences across all discrepancies in USD>
+
+  - balance_sheet_ties: <true or false>'
 gold_answers:
-  primary_result:
+  matched_items:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 12
+    tolerance_abs: 1
+  discrepancies_found:
+    type: scalar
+    expected: 3
+    tolerance_abs: 1
+  total_discrepancy_value:
+    type: scalar
+    expected: 850000
+    tolerance_abs: 50000
+  balance_sheet_ties:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +215,29 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct XBRL tag-to-reported value mapping and match count
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(matched_items - 12) <= 1
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct discrepancy detection and total discrepancy value
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(discrepancies_found - 3) <= 1
+    - abs(total_discrepancy_value - 850000) <= 50000
+  - id: r3
+    description: Correct balance sheet tie-out verification
+    points: 2
+    auto_gradeable: true
+    checks:
+    - balance_sheet_ties == true
+  - id: r4
+    description: XBRL taxonomy analysis covering tag selection rationale, discrepancy root causes, and correction methodology
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains appropriate US-GAAP taxonomy tag usage, identifies plausible root causes for each discrepancy, and describes the XBRL correction and revalidation workflow
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

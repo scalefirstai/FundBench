@@ -4,77 +4,133 @@ domain: fund_accounting
 skill: month_end_close
 title: Month-End Close Checklist Completion
 human_time_minutes: 240
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000011563
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Ridgeline Healthcare Equity.
+  CHECKLIST_ITEMS: 22
+  NAV_COMPUTED: 1250000000
+  PRIOR_MONTH_NAV: 1235000000
+  ACCRUED_EXPENSES: 3200000
+  PENDING_TRADES: 5
+  UNRECONCILED_ITEMS: 3
+task_prompt: 'You are a senior fund operations manager at Ridgeline Healthcare Equity responsible
+  for completing and reviewing the month-end close process.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  Ridgeline Healthcare Equity is a sector-focused equity fund with a standard month-end
+  close procedure encompassing NAV computation, trade settlement verification, expense
+  accrual validation, and reconciliation. The month-end close checklist has 22 items that
+  must be completed before the NAV can be certified. However, certain items remain open due
+  to pending trade settlements and unreconciled cash or position discrepancies.
 
 
-  Data provided:
-
-  {% for view in [''fund_reported_info'', ''fund_structure'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
+  Your task is to assess the current state of the close process, quantify completion status,
+  analyze the NAV change from prior month, identify open exceptions, and determine close
+  readiness.
 
 
-  Task: Month-End Close Checklist Completion
+  Fund Parameters:
+
+  - Total checklist items for month-end close: 22
+
+  - Computed NAV for current month: $1,250,000,000
+
+  - Prior month NAV: $1,235,000,000
+
+  - Accrued but unpaid expenses: $3,200,000
+
+  - Pending trade settlements (not yet confirmed): 5
+
+  - Unreconciled items (cash or position discrepancies): 3
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Tasks:
+
+  1. Determine the number of completed checklist items. Items are considered incomplete
+     if they are blocked by a pending trade or an unreconciled item. Each pending trade
+     blocks one checklist item and each unreconciled item blocks one checklist item:
+     items_completed = CHECKLIST_ITEMS - PENDING_TRADES - UNRECONCILED_ITEMS.
+
+  2. Compute the month-over-month NAV change as a percentage:
+     nav_change_pct = (NAV_COMPUTED - PRIOR_MONTH_NAV) / PRIOR_MONTH_NAV x 100.
+     Assess whether the change is within expected range for a healthcare equity fund
+     and flag any concerns.
+
+  3. Identify the total number of open exceptions that must be resolved before
+     the close can be certified:
+     open_exceptions = PENDING_TRADES + UNRECONCILED_ITEMS.
+
+  4. Compute a close readiness score as a percentage of completed items:
+     close_readiness_score = items_completed / CHECKLIST_ITEMS x 100.
+
+  5. Prepare a comprehensive month-end close report that includes:
+     a. A summary of completed vs. outstanding checklist items with categorization
+        (trade settlement, reconciliation, expense accrual, NAV certification).
+     b. An analysis of the NAV movement including attribution to market performance,
+        new subscriptions/redemptions, and expense accruals.
+     c. A risk assessment of the open exceptions: what is the potential NAV impact
+        of the pending trades and unreconciled items? Are they material?
+     d. A recommended action plan with deadlines for resolving each open exception.
+     e. A sign-off readiness recommendation: can the NAV be provisionally certified
+        with the current exceptions, or must all items be resolved first?
+     f. Discuss the role of the $3,200,000 in accrued expenses and how expense
+        accruals affect NAV accuracy (e.g., management fees, admin fees, audit fees).
+
+
+  Provide your answer as:
+
+  - items_completed: <number of completed checklist items>
+
+  - nav_change_pct: <month-over-month NAV change as a percentage>
+
+  - open_exceptions: <total number of open exceptions>
+
+  - close_readiness_score: <close readiness as a percentage>'
 gold_answers:
-  primary_result:
+  items_completed:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
-    type: boolean
-    expected: true
+    expected: 14.0
+    tolerance_abs: 2.0
+  nav_change_pct:
+    type: scalar
+    expected: 1.215
+    tolerance_abs: 0.1
+  open_exceptions:
+    type: scalar
+    expected: 8.0
+    tolerance_abs: 1.0
+  close_readiness_score:
+    type: scalar
+    expected: 63.6
+    tolerance_abs: 5.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct checklist completion count
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(items_completed - 14.0) <= 2
+  - id: r2
+    description: Accurate NAV change analysis
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
-  - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of fund_accounting analysis, correct application of industry standards
+    - abs(nav_change_pct - 1.215) <= 0.1
   - id: r3
-    description: Completeness and deliverable quality
+    description: Correct exception identification and count
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(open_exceptions - 8.0) <= 1
+  - id: r4
+    description: Close procedure quality including risk assessment, action plan, and sign-off recommendation
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent provides comprehensive close report with NAV movement attribution, materiality assessment of exceptions, action plan with deadlines, and sign-off readiness recommendation
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

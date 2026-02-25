@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "consolidated_total": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 900000000,
+    "tolerance_abs": 100000.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "variance_to_book": {
+    "type": "scalar",
+    "expected": 2000000,
+    "tolerance_abs": 50000.0
+  },
+  "overlap_positions": {
+    "type": "scalar",
+    "expected": 5,
+    "tolerance_abs": 1.0
   }
 }

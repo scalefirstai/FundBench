@@ -1,11 +1,27 @@
 {
-  "primary_result": {
+  "market_beta": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 1.12,
+    "tolerance_abs": 0.1
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "size_exposure": {
+    "type": "scalar",
+    "expected": 0.35,
+    "tolerance_abs": 0.1
+  },
+  "value_exposure": {
+    "type": "scalar",
+    "expected": -0.22,
+    "tolerance_abs": 0.1
+  },
+  "residual_alpha_annual": {
+    "type": "scalar",
+    "expected": 1.8,
+    "tolerance_abs": 0.5
+  },
+  "r_squared": {
+    "type": "scalar",
+    "expected": 0.97,
+    "tolerance_abs": 0.05
   }
 }

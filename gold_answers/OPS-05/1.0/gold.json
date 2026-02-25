@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "fail_charge": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 3000,
+    "tolerance_abs": 50.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "replacement_cost": {
+    "type": "scalar",
+    "expected": 7500,
+    "tolerance_abs": 100.0
+  },
+  "funding_cost": {
+    "type": "scalar",
+    "expected": 2292,
+    "tolerance_abs": 50.0
+  },
+  "total_fail_cost": {
+    "type": "scalar",
+    "expected": 12792,
+    "tolerance_abs": 200.0
   }
 }

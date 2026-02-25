@@ -4,56 +4,273 @@ domain: performance
 skill: gips_composite
 title: GIPS Composite Construction
 human_time_minutes: 150
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000042100
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Westfield International
-  Growth.
+  COMPOSITE_CRITERIA:
+    strategy: 'Large Cap Growth'
+    minimum_market_value: 5000000
+    inception_cutoff: '2024-01-01'
+  ACCOUNTS:
+  - name: 'Account A'
+    market_value: 85000000
+    return: 0.0912
+    inception_date: '2020-03-15'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account B'
+    market_value: 120000000
+    return: 0.0825
+    inception_date: '2019-07-01'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account C'
+    market_value: 45000000
+    return: 0.0950
+    inception_date: '2021-01-10'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account D'
+    market_value: 15000000
+    return: 0.1105
+    inception_date: '2023-06-01'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account E'
+    market_value: 65000000
+    return: 0.0720
+    inception_date: '2018-11-20'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account F'
+    market_value: 92000000
+    return: 0.0810
+    inception_date: '2022-04-15'
+    strategy: 'Large Cap Growth'
+    discretionary: true
+  - name: 'Account G'
+    market_value: 55000000
+    return: 0.0889
+    inception_date: '2020-08-01'
+    strategy: 'Small Cap Value'
+    discretionary: true
+  - name: 'Account H'
+    market_value: 78000000
+    return: 0.0801
+    inception_date: '2024-06-15'
+    strategy: 'Large Cap Growth'
+    discretionary: false
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive GIPS
+  composite construction analysis for Westfield International Growth.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  This is a complex, multi-step task requiring account screening, composite return
+  computation, dispersion analysis, and Global Investment Performance Standards (GIPS)
+  compliance assessment.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''yield_curves'', ''investment_or_security''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: GIPS Composite Construction
+  The CFA Institute''s Global Investment Performance Standards (GIPS) require investment
+  firms to construct composites that group portfolios managed according to a similar
+  investment mandate, objective, or strategy. All actual, fee-paying, discretionary
+  portfolios must be included in at least one composite. The composite return must be
+  calculated using an asset-weighted methodology, and firms must present internal
+  dispersion of individual portfolio returns within the composite.
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Composite Inclusion Criteria:
+
+  - Strategy must match: "Large Cap Growth"
+
+  - Minimum market value for inclusion: $5,000,000
+
+  - Account inception date must be before January 1, 2024 (accounts incepted on or
+    after this date have not had a full performance period and are excluded per the
+    firm''s new account inclusion policy)
+
+  - Account must be discretionary (the firm has full investment authority)
+
+
+  Account Universe (8 accounts):
+
+
+  Account A:
+
+  - Market value: $85,000,000
+
+  - Annual return: 9.12%
+
+  - Inception date: 2020-03-15
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account B:
+
+  - Market value: $120,000,000
+
+  - Annual return: 8.25%
+
+  - Inception date: 2019-07-01
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account C:
+
+  - Market value: $45,000,000
+
+  - Annual return: 9.50%
+
+  - Inception date: 2021-01-10
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account D:
+
+  - Market value: $15,000,000
+
+  - Annual return: 11.05%
+
+  - Inception date: 2023-06-01
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account E:
+
+  - Market value: $65,000,000
+
+  - Annual return: 7.20%
+
+  - Inception date: 2018-11-20
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account F:
+
+  - Market value: $92,000,000
+
+  - Annual return: 8.10%
+
+  - Inception date: 2022-04-15
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: Yes
+
+
+  Account G:
+
+  - Market value: $55,000,000
+
+  - Annual return: 8.89%
+
+  - Inception date: 2020-08-01
+
+  - Strategy: Small Cap Value
+
+  - Discretionary: Yes
+
+
+  Account H:
+
+  - Market value: $78,000,000
+
+  - Annual return: 8.01%
+
+  - Inception date: 2024-06-15
+
+  - Strategy: Large Cap Growth
+
+  - Discretionary: No
+
+
+  Tasks:
+
+  1. Screen each of the 8 accounts against ALL four composite inclusion criteria.
+     For each account, list which criteria it meets and which it fails. An account
+     must satisfy all four criteria to be included. Determine which accounts are
+     included and which are excluded, with the specific reason(s) for each exclusion.
+
+  2. Report the total number of accounts included in the composite as accounts_included.
+
+  3. Compute the asset-weighted composite return using beginning-of-period market
+     values as weights. The formula is:
+     composite_return = sum(MV_i * R_i) / sum(MV_i)
+     for all included accounts i. Report composite_return as a percentage (e.g.,
+     8.46 means 8.46%).
+
+  4. Compute the internal dispersion of individual account returns within the composite.
+     Use the equal-weighted sample standard deviation of the included accounts'' returns:
+     a. Calculate the equal-weighted mean return of included accounts.
+     b. Calculate the sample standard deviation using (N-1) in the denominator.
+     Report composite_dispersion as a percentage.
+
+  5. Assess GIPS compliance by evaluating whether the composite construction follows
+     GIPS standards. Specifically verify:
+     a. All actual, discretionary portfolios with the designated strategy are included
+        (no cherry-picking of favorable accounts).
+     b. The new account inclusion policy (inception cutoff) is applied consistently
+        and documented.
+     c. Non-discretionary accounts are properly excluded.
+     d. Accounts with a different strategy are properly excluded.
+     e. The asset-weighted return methodology is GIPS-compliant.
+     f. Internal dispersion is computed and presented for composites with 6 or more
+        accounts (GIPS requirement); for composites with fewer than 6 accounts,
+        dispersion is not required but is still a best practice.
+     Report gips_compliant as true if the composite construction described above
+     follows GIPS standards, false otherwise.
+
+  6. Provide a GIPS-compliant composite presentation that includes:
+     - Composite name and strategy description
+     - Number of accounts in the composite
+     - Asset-weighted composite return
+     - Internal dispersion measure
+     - Total composite assets
+     - Benchmark return (if applicable, note that no benchmark is provided)
+     - A disclosure noting the firm''s new account inclusion policy
+
+  7. Discuss any GIPS provisions relevant to this composite, including the treatment
+     of significant cash flows, terminated accounts, minimum asset level policies,
+     and the distinction between gross-of-fees and net-of-fees returns.
+
+
+  Provide your answer as:
+
+  - composite_return: <asset-weighted composite return as a percentage>
+
+  - accounts_included: <number of accounts included in the composite>
+
+  - composite_dispersion: <equal-weighted sample standard deviation of included account returns as a percentage>
+
+  - gips_compliant: <true or false>'
 gold_answers:
-  primary_result:
+  composite_return:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
+    expected: 8.46
+    tolerance_abs: 0.2
+  accounts_included:
+    type: scalar
+    expected: 6
+    tolerance_abs: 0.0
+  composite_dispersion:
+    type: scalar
+    expected: 1.34
+    tolerance_abs: 0.3
+  gips_compliant:
     type: boolean
     expected: true
 evaluation:
@@ -61,21 +278,28 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Asset-weighted composite return computation correct
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
+    - abs(composite_return - 8.46) <= 0.2
   - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of performance analysis, correct application of industry standards
+    description: Account inclusion and exclusion logic correct with proper count
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(accounts_included - 6) <= 0.0
   - id: r3
-    description: Completeness and deliverable quality
+    description: Composite dispersion calculation correct
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(composite_dispersion - 1.34) <= 0.3
+  - id: r4
+    description: GIPS standards compliance assessment and composite presentation quality
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent correctly identifies that the composite construction is GIPS compliant, explains the rationale for each exclusion (Account G for wrong strategy, Account H for non-discretionary status and inception after cutoff), provides a proper composite presentation with required disclosures, and discusses relevant GIPS provisions including the minimum account threshold for dispersion reporting, treatment of new accounts, and the distinction between gross and net returns
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

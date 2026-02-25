@@ -4,77 +4,211 @@ domain: reconciliation
 skill: ibor_vs_abor
 title: IBOR vs. ABOR Reconciliation
 human_time_minutes: 120
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000028023
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Silverstream Bond Fund.
+  POSITIONS:
+    - security: 'US Treasury 2.5% 2025'
+      ibor_value: 105000000
+      abor_value: 105000000
+    - security: 'Corp Bond AAA 3.0% 2026'
+      ibor_value: 85000000
+      abor_value: 85000000
+    - security: 'AAPL Common Stock'
+      ibor_value: 92500000
+      abor_value: 91800000
+      variance_reason: 'pending_trade'
+    - security: 'MSFT Common Stock'
+      ibor_value: 124500000
+      abor_value: 124500000
+    - security: 'GOOGL Common Stock'
+      ibor_value: 67000000
+      abor_value: 67000000
+    - security: 'EUR Cash Balance'
+      ibor_value: 45000000
+      abor_value: 44500000
+      variance_reason: 'fx_rate_difference'
+    - security: 'JPM Common Stock'
+      ibor_value: 119000000
+      abor_value: 119000000
+    - security: 'US Treasury 3.0% 2028'
+      ibor_value: 156000000
+      abor_value: 155700000
+      variance_reason: 'accrual_timing'
+    - security: 'Corp Bond BBB 4.5% 2027'
+      ibor_value: 73000000
+      abor_value: 73000000
+    - security: 'V Common Stock'
+      ibor_value: 66000000
+      abor_value: 66000000
+    - security: 'JNJ Common Stock'
+      ibor_value: 56500000
+      abor_value: 56500000
+    - security: 'XOM Common Stock'
+      ibor_value: 54000000
+      abor_value: 54000000
+    - security: 'PG Common Stock'
+      ibor_value: 47500000
+      abor_value: 47500000
+    - security: 'WMT Common Stock'
+      ibor_value: 31000000
+      abor_value: 31200000
+      variance_reason: 'corporate_action_timing'
+    - security: 'HD Common Stock'
+      ibor_value: 28000000
+      abor_value: 28000000
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive IBOR
+  vs. ABOR reconciliation for Silverstream Bond Fund.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  Silverstream Bond Fund maintains two parallel books of record: the Investment Book of
+  Record (IBOR) and the Accounting Book of Record (ABOR). The IBOR reflects the front-office
+  investment view including pending trades, expected settlements, and real-time position
+  updates. The ABOR reflects the official accounting view based on settled transactions,
+  finalized valuations, and completed corporate actions. Differences between the two
+  books are expected and legitimate when they arise from timing differences, but unexplained
+  variances may indicate processing errors, missed entries, or system synchronization
+  failures.
 
 
-  Data provided:
-
-  {% for view in [''investment_or_security'', ''fund_reported_info'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
+  This reconciliation is a critical control process required by the fund''s compliance
+  framework and must be completed with full documentation of all variances, their root
+  causes, and resolution status.
 
 
-  Task: IBOR vs. ABOR Reconciliation
+  Position Data - IBOR vs. ABOR:
+
+  | Security                      | IBOR Value       | ABOR Value       | Variance      |
+
+  |-------------------------------|------------------|------------------|---------------|
+
+  | US Treasury 2.5% 2025         | $105,000,000     | $105,000,000     | $0            |
+
+  | Corp Bond AAA 3.0% 2026       | $85,000,000      | $85,000,000      | $0            |
+
+  | AAPL Common Stock             | $92,500,000      | $91,800,000      | $700,000      |
+
+  | MSFT Common Stock             | $124,500,000     | $124,500,000     | $0            |
+
+  | GOOGL Common Stock            | $67,000,000      | $67,000,000      | $0            |
+
+  | EUR Cash Balance              | $45,000,000      | $44,500,000      | $500,000      |
+
+  | JPM Common Stock              | $119,000,000     | $119,000,000     | $0            |
+
+  | US Treasury 3.0% 2028         | $156,000,000     | $155,700,000     | $300,000      |
+
+  | Corp Bond BBB 4.5% 2027       | $73,000,000      | $73,000,000      | $0            |
+
+  | V Common Stock                | $66,000,000      | $66,000,000      | $0            |
+
+  | JNJ Common Stock              | $56,500,000      | $56,500,000      | $0            |
+
+  | XOM Common Stock              | $54,000,000      | $54,000,000      | $0            |
+
+  | PG Common Stock               | $47,500,000      | $47,500,000      | $0            |
+
+  | WMT Common Stock              | $31,000,000      | $31,200,000      | -$200,000     |
+
+  | HD Common Stock               | $28,000,000      | $28,000,000      | $0            |
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Known Variance Reasons:
+
+  - AAPL Common Stock ($700,000): Pending trade not yet reflected in ABOR
+
+  - EUR Cash Balance ($500,000): FX rate difference between IBOR and ABOR valuation snapshots
+
+  - US Treasury 3.0% 2028 ($300,000): Accrued interest timing difference
+
+  - WMT Common Stock (-$200,000): Corporate action processing timing (ABOR reflects
+    dividend reinvestment that IBOR has not yet captured)
+
+
+  Tasks:
+
+  1. Compute the total IBOR portfolio value by summing all IBOR position values.
+     Report as ibor_total.
+
+  2. Compute the total ABOR portfolio value by summing all ABOR position values.
+     Report as abor_total.
+
+  3. Identify all positions with non-zero variances between IBOR and ABOR. Count
+     the number of positions with variances and report as variance_count.
+
+  4. For each variance, classify the root cause into one of these categories:
+     (a) pending_trade - trade entered in IBOR but not yet settled in ABOR,
+     (b) fx_rate_difference - different FX rate snapshots between systems,
+     (c) accrual_timing - interest accrual or amortization timing difference,
+     (d) corporate_action_timing - corporate action reflected in one book but not the other.
+     Compute the percentage of total absolute variance that is explained by documented
+     reasons and report as variance_explained_pct.
+
+  5. Prepare a detailed reconciliation memorandum that addresses:
+     a. Summary of the IBOR-ABOR reconciliation results.
+     b. For each variance, document the root cause, expected resolution date, and
+        whether it represents a genuine error or a legitimate timing difference.
+     c. Assessment of whether any variances require immediate corrective action.
+     d. Recommendations for process improvements to reduce recurring variance categories
+        (e.g., real-time trade feed synchronization, unified FX rate source).
+     e. Confirmation of compliance with the fund''s reconciliation policy including
+        materiality thresholds and sign-off requirements.
+
+
+  Provide your answer as:
+
+  - ibor_total: <total IBOR portfolio value in USD>
+
+  - abor_total: <total ABOR portfolio value in USD>
+
+  - variance_count: <number of positions with non-zero variances>
+
+  - variance_explained_pct: <percentage of total absolute variance explained by documented reasons>'
 gold_answers:
-  primary_result:
+  ibor_total:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
-    type: boolean
-    expected: true
+    expected: 1250000000
+    tolerance_abs: 1000000.0
+  abor_total:
+    type: scalar
+    expected: 1248700000
+    tolerance_abs: 1000000.0
+  variance_count:
+    type: scalar
+    expected: 4
+    tolerance_abs: 1.0
+  variance_explained_pct:
+    type: scalar
+    expected: 95.0
+    tolerance_abs: 5.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct IBOR and ABOR portfolio totals
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(ibor_total - 1250000000) <= 1000000.0
+    - abs(abor_total - 1248700000) <= 1000000.0
+  - id: r2
+    description: Accurate identification and count of all IBOR-ABOR variances
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
-  - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of reconciliation analysis, correct application of industry standards
+    - abs(variance_count - 4) <= 1.0
   - id: r3
-    description: Completeness and deliverable quality
+    description: Root cause analysis with correct classification of each variance category
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent correctly classifies each variance into the appropriate category (pending_trade for AAPL, fx_rate_difference for EUR, accrual_timing for Treasury, corporate_action_timing for WMT) and provides substantive analysis of why each variance exists and when it is expected to resolve
+  - id: r4
+    description: Reconciliation memorandum quality including methodology, compliance, and process improvement recommendations
+    points: 2
+    auto_gradeable: false
+    notes: Verify the memorandum addresses IBOR-ABOR reconciliation methodology, materiality assessment, compliance sign-off requirements, and includes actionable process improvement recommendations for reducing recurring variance categories
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

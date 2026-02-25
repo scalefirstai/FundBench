@@ -1,45 +1,96 @@
 id: OPS-06
 tier: 2
 domain: investment_operations
-skill: multi_account_allocation
-title: Multi-Account Block Trade Allocation
+skill: block_trade_allocation
+title: Block Trade Allocation
 human_time_minutes: 40
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000025654
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  TOTAL_SHARES: 100000
+  AVG_PRICE: 45.50
+  TOTAL_COMMISSION: 15000
+  ACCOUNTS:
+  - name: Fund A
+    target_pct: 0.40
+  - name: Fund B
+    target_pct: 0.35
+  - name: Fund C
+    target_pct: 0.25
 task_prompt: 'You are a senior fund operations analyst working on Quarry Infrastructure Fund.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
+  Quarry Infrastructure Fund''s trading desk executed a large block purchase of shares
+  that must be allocated across three sub-accounts on a pro-rata basis. You must
+  determine the share allocation for each fund, verify that the allocation percentages
+  are applied fairly, and allocate the total commission proportionally. The block
+  trade was executed at a single average price, and all accounts must receive shares
+  at this same average price to ensure fair treatment (no account is advantaged or
+  disadvantaged by execution timing).
 
-  {{ data_json(view) }}
 
-  {% endfor %}
+  Block Trade Parameters:
+
+  - Total shares purchased in the block: 100,000
+
+  - Volume-weighted average price (VWAP) of the block: $45.50 per share
+
+  - Total commission charged for the block: $15,000
+
+  - Account allocation targets:
+    * Fund A: 40% of the block
+    * Fund B: 35% of the block
+    * Fund C: 25% of the block
 
 
-  Task: Multi-Account Block Trade Allocation
+  Tasks:
+
+  1. Calculate the number of shares allocated to each fund using the pro-rata
+     target percentages. Use the formulas:
+     fund_a_shares = TOTAL_SHARES x 0.40
+     fund_b_shares = TOTAL_SHARES x 0.35
+     fund_c_shares = TOTAL_SHARES x 0.25
+
+  2. Allocate the total commission to each fund proportionally based on their
+     share allocation. Each fund''s commission = TOTAL_COMMISSION x target_pct.
+     Report Fund A commission, Fund B commission, and Fund C commission.
+
+  3. Verify allocation fairness. Confirm that:
+     (a) all shares are allocated (no residual unallocated shares),
+     (b) all accounts receive the same average price ($45.50),
+     (c) commissions are proportional to share allocations.
+     Report allocation_fair as true if all conditions hold, false otherwise.
+
+  4. Discuss best execution considerations for block trade allocations, including
+     the SEC and FINRA requirements for fair allocation policies, the role of the
+     compliance department in pre-trade and post-trade allocation review, and how
+     partial fills should be handled when the block is not fully executed.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Provide your answer as:
+
+  - fund_a_shares: <number of shares allocated to Fund A>
+
+  - fund_b_shares: <number of shares allocated to Fund B>
+
+  - fund_c_shares: <number of shares allocated to Fund C>
+
+  - allocation_fair: <true or false>'
 gold_answers:
-  primary_result:
+  fund_a_shares:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 40000
+    tolerance_abs: 1.0
+  fund_b_shares:
+    type: scalar
+    expected: 35000
+    tolerance_abs: 1.0
+  fund_c_shares:
+    type: scalar
+    expected: 25000
+    tolerance_abs: 1.0
+  allocation_fair:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +98,30 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Pro-rata share allocation across all three funds
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(fund_a_shares - 40000) <= 1.0
+    - abs(fund_b_shares - 35000) <= 1.0
+    - abs(fund_c_shares - 25000) <= 1.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct investment_operations methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Commission allocation proportional to share allocations
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - allocation_fair == true
+  - id: r3
+    description: Fairness verification confirming no residual shares and uniform pricing
+    points: 2
+    auto_gradeable: true
+    checks:
+    - allocation_fair == true
+  - id: r4
+    description: Best execution discussion covering regulatory requirements and partial fill handling
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent discusses SEC/FINRA fair allocation policies, compliance review processes for block trades, and the methodology for handling partial fills across multiple accounts
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

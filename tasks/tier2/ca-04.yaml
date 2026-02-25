@@ -4,65 +4,113 @@ domain: corporate_actions
 skill: merger_cashout
 title: Merger & Acquisition Cash-Out Processing
 human_time_minutes: 50
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000033415
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  TARGET_SHARES: 75000
+  CASH_CONSIDERATION: 85.00
+  STOCK_RATIO: 0.5
+  ACQUIRER_PRICE: 120.00
+  ORIGINAL_COST_BASIS: 55.00
 task_prompt: 'You are a senior fund operations analyst working on Juniper Global Equity.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Merger & Acquisition Cash-Out Processing
+  Juniper Global Equity holds a position in TargetCo Inc, which is being acquired by
+  AcquirerCo Ltd in a mixed cash-and-stock merger. Each share of TargetCo will receive
+  a fixed cash payment plus a fractional share of AcquirerCo stock. You must compute
+  the total consideration, break it down by type, and determine the realized gain or
+  loss for the fund.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Merger Terms and Position Parameters:
+
+  - Shares of TargetCo held by the fund: 75,000
+
+  - Cash consideration per TargetCo share: $85.00
+
+  - Stock exchange ratio: 0.5 shares of AcquirerCo per TargetCo share
+
+  - Current AcquirerCo market price: $120.00 per share
+
+  - Original cost basis per TargetCo share: $55.00
+
+
+  Tasks:
+
+  1. Calculate the total cash proceeds the fund will receive from the cash component
+     of the merger. Use the formula: cash_proceeds = TARGET_SHARES x CASH_CONSIDERATION.
+
+  2. Calculate the total market value of AcquirerCo stock the fund will receive. Use
+     the formula: stock_received_value = TARGET_SHARES x STOCK_RATIO x ACQUIRER_PRICE.
+
+  3. Calculate the total consideration (cash plus stock value combined). Use the formula:
+     total_consideration = cash_proceeds + stock_received_value.
+
+  4. Calculate the realized gain or loss on the entire position by comparing total
+     consideration to the original cost basis. Use the formula:
+     realized_gain = total_consideration - (TARGET_SHARES x ORIGINAL_COST_BASIS).
+
+  5. Describe the tax lot methodology considerations for a mixed cash-and-stock merger,
+     including how the cost basis should be allocated between the cash and stock
+     components, and any implications for recognizing gain under IRS rules for
+     reorganizations.
+
+
+  Provide your answer as:
+
+  - cash_proceeds: <total cash received in USD>
+
+  - stock_received_value: <market value of AcquirerCo shares received in USD>
+
+  - total_consideration: <combined cash and stock value in USD>
+
+  - realized_gain: <gain or loss on the position in USD>'
 gold_answers:
-  primary_result:
+  cash_proceeds:
     type: scalar
-    expected: 100000.0
+    expected: 6375000
+    tolerance_abs: 100.0
+  stock_received_value:
+    type: scalar
+    expected: 4500000
+    tolerance_abs: 100.0
+  total_consideration:
+    type: scalar
+    expected: 10875000
     tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+  realized_gain:
+    type: scalar
+    expected: 6750000
+    tolerance_abs: 1000.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Cash proceeds calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(cash_proceeds - 6375000) <= 100.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct corporate_actions methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Stock consideration value calculation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(stock_received_value - 4500000) <= 100.0
+  - id: r3
+    description: Total consideration and realized gain/loss computation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_consideration - 10875000) <= 1000.0
+    - abs(realized_gain - 6750000) <= 1000.0
+  - id: r4
+    description: Tax lot methodology discussion for mixed merger consideration
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent addresses cost basis allocation between cash and stock legs, IRS Section 368 reorganization treatment, and boot recognition rules
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

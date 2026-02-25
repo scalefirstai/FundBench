@@ -4,65 +4,210 @@ domain: reconciliation
 skill: multi_custodian
 title: Multi-Custodian Position Aggregation
 human_time_minutes: 50
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000003861
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Granite Capital Preservation.
+  CUSTODIAN_A:
+    name: 'Northern Trust'
+    total_market_value: 450000000
+    positions:
+      - security: 'US Treasury 2.5% 2025'
+        shares: 1000000
+        market_value: 105000000
+      - security: 'Corp Bond AAA 3.0% 2026'
+        shares: 800000
+        market_value: 85000000
+      - security: 'AAPL Common Stock'
+        shares: 500000
+        market_value: 92500000
+      - security: 'MSFT Common Stock'
+        shares: 300000
+        market_value: 124500000
+      - security: 'EUR Cash Balance'
+        shares: 1
+        market_value: 43000000
+  CUSTODIAN_B:
+    name: 'State Street'
+    total_market_value: 325000000
+    positions:
+      - security: 'GOOGL Common Stock'
+        shares: 400000
+        market_value: 67000000
+      - security: 'JPM Common Stock'
+        shares: 600000
+        market_value: 119000000
+      - security: 'AAPL Common Stock'
+        shares: 200000
+        market_value: 37000000
+      - security: 'V Common Stock'
+        shares: 250000
+        market_value: 66000000
+      - security: 'EUR Cash Balance'
+        shares: 1
+        market_value: 36000000
+  CUSTODIAN_C:
+    name: 'BNY Mellon'
+    total_market_value: 125000000
+    positions:
+      - security: 'MSFT Common Stock'
+        shares: 50000
+        market_value: 20750000
+      - security: 'AAPL Common Stock'
+        shares: 100000
+        market_value: 18500000
+      - security: 'JPM Common Stock'
+        shares: 100000
+        market_value: 19850000
+      - security: 'EUR Cash Balance'
+        shares: 1
+        market_value: 15250000
+      - security: 'V Common Stock'
+        shares: 190000
+        market_value: 50650000
+  BOOK_TOTAL: 902000000
+task_prompt: 'You are a senior fund operations analyst performing the monthly multi-custodian
+  position aggregation for Granite Capital Preservation.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Multi-Custodian Position Aggregation
+  Granite Capital Preservation holds assets across three custodians. As part of the
+  month-end reconciliation process, you must aggregate all custodian positions into a
+  single consolidated view, compare the consolidated total to the internal book total,
+  identify any positions held across multiple custodians (overlaps), and analyze the
+  variance between the consolidated custodian total and the book value.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Custodian A - Northern Trust:
+
+  | Security                    | Shares      | Market Value    |
+
+  |-----------------------------|-------------|-----------------|
+
+  | US Treasury 2.5% 2025       | 1,000,000   | $105,000,000    |
+
+  | Corp Bond AAA 3.0% 2026     | 800,000     | $85,000,000     |
+
+  | AAPL Common Stock           | 500,000     | $92,500,000     |
+
+  | MSFT Common Stock           | 300,000     | $124,500,000    |
+
+  | EUR Cash Balance            | -           | $43,000,000     |
+
+  | Custodian A Total           |             | $450,000,000    |
+
+
+  Custodian B - State Street:
+
+  | Security                    | Shares      | Market Value    |
+
+  |-----------------------------|-------------|-----------------|
+
+  | GOOGL Common Stock          | 400,000     | $67,000,000     |
+
+  | JPM Common Stock            | 600,000     | $119,000,000    |
+
+  | AAPL Common Stock           | 200,000     | $37,000,000     |
+
+  | V Common Stock              | 250,000     | $66,000,000     |
+
+  | EUR Cash Balance            | -           | $36,000,000     |
+
+  | Custodian B Total           |             | $325,000,000    |
+
+
+  Custodian C - BNY Mellon:
+
+  | Security                    | Shares      | Market Value    |
+
+  |-----------------------------|-------------|-----------------|
+
+  | MSFT Common Stock           | 50,000      | $20,750,000     |
+
+  | AAPL Common Stock           | 100,000     | $18,500,000     |
+
+  | JPM Common Stock            | 100,000     | $19,850,000     |
+
+  | EUR Cash Balance            | -           | $15,250,000     |
+
+  | V Common Stock              | 190,000     | $50,650,000     |
+
+  | Custodian C Total           |             | $125,000,000    |
+
+
+  Internal Book Total: $902,000,000
+
+
+  Tasks:
+
+  1. Compute the consolidated total market value by summing the custodian totals:
+     consolidated_total = Custodian_A_total + Custodian_B_total + Custodian_C_total.
+
+  2. Compute the variance between the internal book total and the consolidated
+     custodian total:
+     variance_to_book = BOOK_TOTAL - consolidated_total.
+     Report as a positive number if the book exceeds custodian, negative if custodian
+     exceeds book.
+
+  3. Identify all securities that appear across more than one custodian. Count the
+     number of distinct overlap positions (a security held at 2 or more custodians
+     counts as one overlap position). Report this count as overlap_positions.
+
+  4. For each overlap position, aggregate the total shares and market value across
+     custodians and verify consistency of pricing (market_value / shares should be
+     approximately equal across custodians for the same security).
+
+  5. Provide a brief assessment of the $2,000,000 variance between book and custodian
+     totals: list possible causes (e.g., pending trades, accrued income, FX timing
+     differences, fee accruals) and recommend resolution steps.
+
+
+  Provide your answer as:
+
+  - consolidated_total: <total consolidated custodian market value in USD>
+
+  - variance_to_book: <book total minus consolidated total in USD>
+
+  - overlap_positions: <number of distinct securities held across multiple custodians>'
 gold_answers:
-  primary_result:
+  consolidated_total:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 900000000
+    tolerance_abs: 100000.0
+  variance_to_book:
+    type: scalar
+    expected: 2000000
+    tolerance_abs: 50000.0
+  overlap_positions:
+    type: scalar
+    expected: 5
+    tolerance_abs: 1.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct consolidated total across all three custodians
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(consolidated_total - 900000000) <= 100000.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct reconciliation methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Accurate variance calculation between book and consolidated custodian totals
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(variance_to_book - 2000000) <= 50000.0
+  - id: r3
+    description: Correct identification of overlap positions across custodians
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(overlap_positions - 5) <= 1.0
+  - id: r4
+    description: Variance root cause analysis and consolidation methodology
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent provides plausible explanations for the $2M variance (pending trades, accrued income, FX timing, fee accruals) and demonstrates correct multi-custodian aggregation methodology including price consistency checks across custodians
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

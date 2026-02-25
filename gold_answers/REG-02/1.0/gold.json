@@ -1,11 +1,21 @@
 {
-  "primary_result": {
+  "highly_liquid_pct": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 62.5,
+    "tolerance_abs": 2.0
   },
-  "verification_flag": {
+  "illiquid_pct": {
+    "type": "scalar",
+    "expected": 8.375,
+    "tolerance_abs": 1.0
+  },
+  "exceeds_15pct_illiquid": {
     "type": "boolean",
-    "expected": true
+    "expected": false
+  },
+  "classifications_reviewed": {
+    "type": "scalar",
+    "expected": 24,
+    "tolerance_abs": 0
   }
 }

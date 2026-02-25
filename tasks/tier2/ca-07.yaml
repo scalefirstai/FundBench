@@ -4,65 +4,119 @@ domain: corporate_actions
 skill: bond_maturity
 title: Bond Maturity and Reinvestment Processing
 human_time_minutes: 35
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000042100
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  BOND_PAR_VALUE: 10000000
+  COUPON_RATE: 0.045
+  ACCRUED_DAYS: 45
+  DAYS_IN_PERIOD: 180
+  BOOK_VALUE: 9850000
+  DAY_COUNT_CONVENTION: '30/360'
 task_prompt: 'You are a senior fund operations analyst working on Maplewood Real Assets.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Bond Maturity and Reinvestment Processing
+  Maplewood Real Assets holds a corporate bond position that is reaching its maturity
+  date. At maturity, the fund will receive the par (face) value of the bond plus any
+  accrued but unpaid coupon interest. Additionally, because the bond was purchased at
+  a discount (book value below par), the fund must recognize an amortization gain
+  representing the difference between par and book value. You must compute all cash
+  flows at maturity and the accounting gain from amortization.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Bond Position and Maturity Parameters:
+
+  - Bond par (face) value: $10,000,000
+
+  - Annual coupon rate: 4.5% (0.045)
+
+  - Days of accrued interest since last coupon payment: 45
+
+  - Day-count convention: 30/360 (assumes 360 days per year)
+
+  - Days in the coupon period: 180 (semi-annual coupon)
+
+  - Book value (amortized cost) of the bond: $9,850,000
+
+
+  Tasks:
+
+  1. Determine the maturity proceeds the fund will receive at par. At maturity, the
+     bondholder receives the full face value. Report: maturity_proceeds = BOND_PAR_VALUE.
+
+  2. Calculate the accrued interest owed to the fund for the partial coupon period since
+     the last payment date. Under the 30/360 day-count convention, use the formula:
+     accrued_interest = BOND_PAR_VALUE x COUPON_RATE x (ACCRUED_DAYS / 360).
+     Note: The 30/360 convention uses 360 as the annual day count.
+
+  3. Calculate the total cash the fund will receive at maturity, combining principal
+     and accrued interest. Use the formula:
+     total_cash_received = maturity_proceeds + accrued_interest.
+
+  4. Calculate the amortization gain, which is the accounting gain realized because
+     the bond was carried at a discount to par. Use the formula:
+     amortization_gain = BOND_PAR_VALUE - BOOK_VALUE.
+
+  5. Explain the treatment of bond amortization under fund accounting standards,
+     including why the amortized cost method is used, how the gain at maturity
+     should be classified (realized vs. unrealized), and the impact on NAV
+     calculation.
+
+
+  Provide your answer as:
+
+  - maturity_proceeds: <par value received in USD>
+
+  - accrued_interest: <accrued coupon interest in USD>
+
+  - total_cash_received: <total cash at maturity in USD>
+
+  - amortization_gain: <gain from discount amortization in USD>'
 gold_answers:
-  primary_result:
+  maturity_proceeds:
     type: scalar
-    expected: 100000.0
+    expected: 10000000
+    tolerance_abs: 1.0
+  accrued_interest:
+    type: scalar
+    expected: 56250
+    tolerance_abs: 100.0
+  total_cash_received:
+    type: scalar
+    expected: 10056250
+    tolerance_abs: 100.0
+  amortization_gain:
+    type: scalar
+    expected: 150000
     tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Par value maturity proceeds identification
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(maturity_proceeds - 10000000) <= 1.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct corporate_actions methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Accrued interest calculation using 30/360 day-count convention
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(accrued_interest - 56250) <= 100.0
+  - id: r3
+    description: Total cash received at maturity
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_cash_received - 10056250) <= 100.0
+  - id: r4
+    description: Amortization gain treatment and fund accounting methodology
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains amortized cost method, correct classification of amortization gain as realized, impact on NAV, and proper accounting under ASC 320 or relevant fund standards
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

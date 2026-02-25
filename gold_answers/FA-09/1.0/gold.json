@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "equalisation_credit": {
     "type": "scalar",
-    "expected": 250000.0,
-    "tolerance_abs": 5000.0
+    "expected": 1250000.0,
+    "tolerance_abs": 10000.0
   },
-  "completeness_flag": {
-    "type": "boolean",
-    "expected": true
+  "performance_equalisation": {
+    "type": "scalar",
+    "expected": 3500000.0,
+    "tolerance_abs": 50000.0
+  },
+  "total_reserve": {
+    "type": "scalar",
+    "expected": 4750000.0,
+    "tolerance_abs": 50000.0
   }
 }

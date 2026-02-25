@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "allocation_effect": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 0.37,
+    "tolerance_abs": 0.05
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "selection_effect": {
+    "type": "scalar",
+    "expected": 0.82,
+    "tolerance_abs": 0.05
+  },
+  "interaction_effect": {
+    "type": "scalar",
+    "expected": 0.05,
+    "tolerance_abs": 0.05
+  },
+  "total_active_return": {
+    "type": "scalar",
+    "expected": 1.24,
+    "tolerance_abs": 0.1
   }
 }

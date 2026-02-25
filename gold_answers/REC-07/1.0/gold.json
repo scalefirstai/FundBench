@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "ibor_total": {
     "type": "scalar",
-    "expected": 250000.0,
-    "tolerance_abs": 5000.0
+    "expected": 1250000000,
+    "tolerance_abs": 1000000.0
   },
-  "completeness_flag": {
-    "type": "boolean",
-    "expected": true
+  "abor_total": {
+    "type": "scalar",
+    "expected": 1248700000,
+    "tolerance_abs": 1000000.0
+  },
+  "variance_count": {
+    "type": "scalar",
+    "expected": 4,
+    "tolerance_abs": 1.0
+  },
+  "variance_explained_pct": {
+    "type": "scalar",
+    "expected": 95.0,
+    "tolerance_abs": 5.0
   }
 }

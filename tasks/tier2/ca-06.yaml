@@ -4,65 +4,116 @@ domain: corporate_actions
 skill: tender_offer
 title: Tender Offer Participation Decision
 human_time_minutes: 45
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000021376
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  HELD_SHARES: 200000
+  TENDER_PRICE: 52.00
+  MARKET_PRICE: 48.50
+  TENDER_PCT_ACCEPTED: 0.60
+  COST_BASIS_PER_SHARE: 35.00
 task_prompt: 'You are a senior fund operations analyst working on Lakewood Mid-Cap Growth.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''security_master''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Tender Offer Participation Decision
+  Lakewood Mid-Cap Growth holds a position in IndustrialCo Corp, which is the subject
+  of a partial tender offer by an acquiring entity. The tender offer is at a premium
+  to the current market price, but only a portion of tendered shares will be accepted
+  due to proration. You must evaluate the tender premium, compute the shares accepted
+  for tender, determine the gross proceeds and realized gain, and provide a decision
+  analysis.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Position and Tender Offer Parameters:
+
+  - Shares of IndustrialCo held by the fund: 200,000
+
+  - Tender offer price per share: $52.00
+
+  - Current market price per share: $48.50
+
+  - Proration factor (percentage of tendered shares accepted): 60% (0.60)
+
+  - Original cost basis per share: $35.00
+
+  - Assumption: The fund tenders all 200,000 shares, but only 60% are accepted.
+
+
+  Tasks:
+
+  1. Calculate the tender premium as a percentage of the current market price. Use the
+     formula: tender_premium_pct = (TENDER_PRICE - MARKET_PRICE) / MARKET_PRICE x 100.
+     Express as a percentage (e.g., 7.22 for 7.22%).
+
+  2. Calculate the number of shares that will be accepted for tender after proration.
+     Use the formula: shares_tendered = HELD_SHARES x TENDER_PCT_ACCEPTED.
+
+  3. Calculate the gross cash proceeds the fund will receive from the tendered shares.
+     Use the formula: gross_proceeds = shares_tendered x TENDER_PRICE.
+
+  4. Calculate the realized gain on the tendered shares. Use the formula:
+     realized_gain = shares_tendered x (TENDER_PRICE - COST_BASIS_PER_SHARE).
+
+  5. Provide a decision analysis discussing the factors a fund manager should consider
+     when deciding whether to participate in a partial tender offer, including the
+     premium adequacy, proration risk, impact on remaining position size, and portfolio
+     concentration implications.
+
+
+  Provide your answer as:
+
+  - tender_premium_pct: <premium as a percentage>
+
+  - shares_tendered: <number of shares accepted after proration>
+
+  - gross_proceeds: <total cash received in USD>
+
+  - realized_gain: <gain on tendered shares in USD>'
 gold_answers:
-  primary_result:
+  tender_premium_pct:
     type: scalar
-    expected: 100000.0
+    expected: 7.22
+    tolerance_abs: 0.1
+  shares_tendered:
+    type: scalar
+    expected: 120000
+    tolerance_abs: 1.0
+  gross_proceeds:
+    type: scalar
+    expected: 6240000
+    tolerance_abs: 100.0
+  realized_gain:
+    type: scalar
+    expected: 2040000
     tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Tender premium percentage calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(tender_premium_pct - 7.22) <= 0.1
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct corporate_actions methodology applied
+    description: Shares tendered after proration
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(shares_tendered - 120000) <= 1.0
   - id: r3
-    description: Verification and cross-checks
+    description: Gross proceeds and realized gain computation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(gross_proceeds - 6240000) <= 100.0
+    - abs(realized_gain - 2040000) <= 1000.0
+  - id: r4
+    description: Decision analysis covering premium adequacy, proration risk, and portfolio impact
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent discusses premium adequacy assessment, proration mechanics, remaining position impact, portfolio concentration, and fiduciary considerations
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

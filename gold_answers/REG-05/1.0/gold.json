@@ -1,10 +1,20 @@
 {
-  "primary_result": {
+  "matched_items": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 12,
+    "tolerance_abs": 1
   },
-  "verification_flag": {
+  "discrepancies_found": {
+    "type": "scalar",
+    "expected": 3,
+    "tolerance_abs": 1
+  },
+  "total_discrepancy_value": {
+    "type": "scalar",
+    "expected": 850000,
+    "tolerance_abs": 50000
+  },
+  "balance_sheet_ties": {
     "type": "boolean",
     "expected": true
   }

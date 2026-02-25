@@ -4,65 +4,159 @@ domain: regulatory
 skill: nport_xml
 title: Form N-PORT XML Preparation
 human_time_minutes: 50
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000033415
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Zenith Systematic Alpha.
+  FUND_INFO:
+    series_id: 'S000012345'
+    series_name: 'Zenith Systematic Alpha Fund'
+    lei: '549300ABCDEF123456'
+    fiscal_year_end: '2024-12-31'
+    reporting_period: '2024-09-30'
+    total_assets: 1250000000
+    net_assets: 1180000000
+    is_non_cash_collateral: false
+  REQUIRED_FIELDS_COUNT: 48
+  POPULATED_FIELDS: 45
+  VALIDATION_ERRORS:
+    - field: 'lei'
+      error: 'LEI checksum digit invalid - computed check digits do not match'
+      severity: 'critical'
+    - field: 'total_liabilities'
+      error: 'Field missing - required for balance sheet reconciliation'
+      severity: 'critical'
+    - field: 'monthly_return_3'
+      error: 'Value out of expected range (-100% to 100%) - reported as 2.5 instead of 0.025'
+      severity: 'warning'
+  SCHEMA_VERSION: '2024.1'
+task_prompt: 'You are a regulatory reporting specialist preparing Form N-PORT XML filing data
+  for Zenith Systematic Alpha Fund.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Form N-PORT XML Preparation
+  Form N-PORT is a monthly portfolio holdings report required by the SEC under Rule 30b1-9
+  of the Investment Company Act. Funds must electronically file portfolio data in XML format
+  conforming to the SEC''s N-PORT XML technical specification. Each filing must include
+  fund identification, balance sheet data, portfolio holdings detail, risk metrics, and
+  monthly returns. All fields must pass the SEC''s automated validation checks before
+  acceptance.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Fund Information:
+
+  - Series ID: S000012345
+
+  - Series Name: Zenith Systematic Alpha Fund
+
+  - LEI: 549300ABCDEF123456
+
+  - Fiscal Year End: 2024-12-31
+
+  - Reporting Period: 2024-09-30
+
+  - Total Assets: $1,250,000,000
+
+  - Net Assets: $1,180,000,000
+
+  - Non-Cash Collateral: false
+
+
+  Schema and Field Status:
+
+  - N-PORT XML Schema Version: 2024.1
+
+  - Total Required Fields: 48
+
+  - Fields Successfully Populated: 45
+
+  - Fields with Errors or Missing: 3
+
+
+  Validation Errors Detected:
+
+  1. Field: lei
+     Error: LEI checksum digit invalid - computed check digits do not match
+     Severity: critical
+
+  2. Field: total_liabilities
+     Error: Field missing - required for balance sheet reconciliation
+     Severity: critical
+
+  3. Field: monthly_return_3
+     Error: Value out of expected range (-100% to 100%) - reported as 2.5 instead of 0.025
+     Severity: warning
+
+
+  Tasks:
+
+  1. Count the number of required N-PORT XML fields that have been successfully populated
+     (required_fields_populated). This is the count of fields that are present and have
+     passed validation.
+
+  2. Count the total number of validation errors detected across all fields
+     (validation_errors). Include both critical and warning severity errors.
+
+  3. Determine whether the XML filing would pass the SEC schema validation as-is
+     (xml_schema_valid). A filing is valid only if there are zero critical-severity
+     validation errors. Report true if valid, false if not.
+
+  4. For each validation error, explain the nature of the problem and what corrective
+     action is needed:
+     - For the LEI error, explain the LEI structure (ISO 17442) and checksum validation.
+     - For the missing total_liabilities field, explain why balance sheet reconciliation
+       requires this field (Assets = Liabilities + Net Assets).
+     - For the monthly_return_3 error, explain the decimal vs percentage format requirement.
+
+  5. Describe the overall N-PORT XML preparation methodology, including the mapping process
+     from source data to XML schema elements and the multi-stage validation approach.
+
+
+  Provide your answer as:
+
+  - required_fields_populated: <number of fields successfully populated>
+
+  - validation_errors: <total number of validation errors found>
+
+  - xml_schema_valid: <true or false>'
 gold_answers:
-  primary_result:
+  required_fields_populated:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 45
+    tolerance_abs: 2
+  validation_errors:
+    type: scalar
+    expected: 3
+    tolerance_abs: 1
+  xml_schema_valid:
     type: boolean
-    expected: true
+    expected: false
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct count of populated fields mapped to N-PORT schema
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(required_fields_populated - 45) <= 2
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct identification of all validation errors
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(validation_errors - 3) <= 1
+  - id: r3
+    description: Correct schema validity determination based on critical errors
+    points: 2
+    auto_gradeable: true
+    checks:
+    - xml_schema_valid == false
+  - id: r4
+    description: XML preparation methodology covering field mapping, validation stages, LEI checksum, and balance sheet reconciliation logic
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains N-PORT XML schema mapping process, describes multi-stage validation, correctly explains LEI ISO 17442 checksum, balance sheet tie-out requirement, and decimal format convention for returns
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

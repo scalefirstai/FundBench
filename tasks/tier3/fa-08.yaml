@@ -4,77 +4,123 @@ domain: fund_accounting
 skill: side_pocket_valuation
 title: Side Pocket Valuation Impact
 human_time_minutes: 120
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000013107
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Pinehill Dividend Select.
+  MAIN_FUND_NAV: 500000000
+  SIDE_POCKET_NOTIONAL: 25000000
+  SIDE_POCKET_CURRENT_FMV: 18000000
+  TOTAL_SHARES: 5000000
+  MAIN_SHARES: 4750000
+  SP_SHARES: 250000
+task_prompt: 'You are a senior fund accountant at Pinehill Dividend Select performing a comprehensive
+  side pocket valuation analysis for the quarterly NAV statement.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  Pinehill Dividend Select is a hedge fund that has segregated certain illiquid investments
+  into a side pocket. Side pockets are used to separate illiquid or hard-to-value assets from
+  the main portfolio so that redemptions from the main fund are not affected by these positions.
+  Investors who held shares at the time the side pocket was created hold proportional side
+  pocket shares in addition to their main fund shares.
 
 
-  Data provided:
-
-  {% for view in [''fund_reported_info'', ''fund_structure'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
+  The side pocket contains a distressed credit position that was originally acquired at a
+  notional value but has since been written down to its current fair market value (FMV) based
+  on Level 3 fair value measurements.
 
 
-  Task: Side Pocket Valuation Impact
+  Fund Parameters:
+
+  - Total fund NAV (inclusive of side pocket at FMV): $500,000,000
+
+  - Side pocket original notional value: $25,000,000
+
+  - Side pocket current fair market value (Level 3): $18,000,000
+
+  - Total shares outstanding (main + side pocket): 5,000,000
+
+  - Main fund shares: 4,750,000
+
+  - Side pocket shares: 250,000
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Tasks:
+
+  1. Compute the side pocket NAV per share:
+     side_pocket_nav_per_share = SIDE_POCKET_CURRENT_FMV / SP_SHARES.
+     Explain why the FMV (not notional) is used for NAV computation.
+
+  2. Compute the main fund NAV per share. The main fund NAV excludes the side pocket FMV:
+     main_fund_nav_per_share = (MAIN_FUND_NAV - SIDE_POCKET_CURRENT_FMV) / MAIN_SHARES.
+
+  3. Compute the impairment amount on the side pocket position:
+     impairment_amount = SIDE_POCKET_NOTIONAL - SIDE_POCKET_CURRENT_FMV.
+     Discuss the implications of this impairment for investor reporting, including
+     how Level 3 valuations are disclosed under ASC 820 / IFRS 13 fair value hierarchy.
+
+  4. Compute the blended NAV per share across all share classes:
+     blended_nav_per_share = MAIN_FUND_NAV / TOTAL_SHARES.
+
+  5. Prepare a valuation methodology memorandum that addresses:
+     a. The rationale for side pocket segregation.
+     b. The Level 3 fair value measurement approach (inputs, assumptions, discount rates).
+     c. The impact on investor redemption rights (main shares are redeemable; SP shares are not).
+     d. Audit considerations for the side pocket valuation.
+
+
+  Provide your answer as:
+
+  - side_pocket_nav_per_share: <side pocket NAV per share in USD>
+
+  - main_fund_nav_per_share: <main fund NAV per share in USD>
+
+  - impairment_amount: <impairment on side pocket position in USD>
+
+  - blended_nav_per_share: <blended NAV per share across all classes in USD>'
 gold_answers:
-  primary_result:
+  side_pocket_nav_per_share:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
-    type: boolean
-    expected: true
+    expected: 72.00
+    tolerance_abs: 0.50
+  main_fund_nav_per_share:
+    type: scalar
+    expected: 101.47
+    tolerance_abs: 0.50
+  impairment_amount:
+    type: scalar
+    expected: 7000000.0
+    tolerance_abs: 100000.0
+  blended_nav_per_share:
+    type: scalar
+    expected: 100.00
+    tolerance_abs: 0.50
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct side pocket NAV per share computation
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
+    - abs(side_pocket_nav_per_share - 72.00) <= 0.50
   - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of fund_accounting analysis, correct application of industry standards
+    description: Correct main fund NAV per share excluding side pocket
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(main_fund_nav_per_share - 101.47) <= 0.50
   - id: r3
-    description: Completeness and deliverable quality
+    description: Impairment analysis with ASC 820 / IFRS 13 fair value hierarchy discussion
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent correctly computes impairment and discusses Level 3 fair value measurement, ASC 820 disclosure requirements, and implications for investor reporting
+  - id: r4
+    description: Valuation methodology memorandum quality and completeness
+    points: 2
+    auto_gradeable: false
+    notes: Verify memorandum addresses side pocket rationale, Level 3 measurement approach, redemption rights impact, and audit considerations
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

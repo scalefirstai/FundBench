@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "tracking_error_annual": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 3.32,
+    "tolerance_abs": 0.2
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "information_ratio": {
+    "type": "scalar",
+    "expected": 0.96,
+    "tolerance_abs": 0.1
+  },
+  "max_monthly_deviation": {
+    "type": "scalar",
+    "expected": 1.8,
+    "tolerance_abs": 0.1
   }
 }

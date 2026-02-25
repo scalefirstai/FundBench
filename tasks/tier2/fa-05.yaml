@@ -4,65 +4,113 @@ domain: fund_accounting
 skill: performance_fee_hwm
 title: Performance Fee High-Water Mark Reset
 human_time_minutes: 45
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000025654
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Bayshore Income Trust.
+  CURRENT_NAV: 125.00
+  HIGH_WATER_MARK: 120.00
+  PERF_FEE_RATE: 0.20
+  SHARES_OUTSTANDING: 10000000
+  HURDLE_RATE: 0.05
+task_prompt: 'You are a fund accountant at Bayshore Income Trust responsible for computing the
+  quarterly performance fee, applying both the high-water mark (HWM) and hurdle rate provisions.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''fund_structure''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Performance Fee High-Water Mark Reset
+  Bayshore Income Trust employs a performance fee structure that includes a high-water mark
+  mechanism and a hurdle rate. The performance fee is only charged on gains that exceed both
+  the previous high-water mark adjusted by the hurdle rate. If the current NAV does not surpass
+  the hurdle-adjusted HWM, no performance fee is payable.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Fund Parameters:
+
+  - Current NAV per share: $125.00
+
+  - Previous high-water mark (NAV per share): $120.00
+
+  - Performance fee rate: 20% (0.20)
+
+  - Shares outstanding: 10,000,000
+
+  - Hurdle rate (annualized, applied to the period): 5% (0.05)
+
+
+  Tasks:
+
+  1. Compute the excess return over the previous high-water mark as a percentage:
+     excess_return = (CURRENT_NAV - HIGH_WATER_MARK) / HIGH_WATER_MARK x 100.
+
+  2. Compute the hurdle-adjusted HWM: HIGH_WATER_MARK x (1 + HURDLE_RATE).
+     Determine the fee-eligible gain per share: CURRENT_NAV - hurdle-adjusted HWM.
+     Compute the total fee-eligible gain across all shares:
+     fee_eligible_gain = (CURRENT_NAV - hurdle_adjusted_HWM) x SHARES_OUTSTANDING.
+     If this value is negative, no performance fee is earned.
+
+  3. Calculate the performance fee. If the fee-eligible gain is positive, apply the
+     performance fee rate. If negative, the performance fee is zero.
+     performance_fee = max(0, fee_eligible_gain x PERF_FEE_RATE).
+
+  4. Determine the new high-water mark. The HWM is updated to the current NAV if the
+     current NAV exceeds the previous HWM, regardless of whether a fee was earned.
+
+  5. Explain why the hurdle rate mechanism protects investors and how the HWM prevents
+     double-charging of performance fees.
+
+
+  Provide your answer as:
+
+  - excess_return: <excess return as a percentage, e.g. 4.17>
+
+  - fee_eligible_gain: <total fee-eligible gain in USD across all shares, negative if below hurdle>
+
+  - performance_fee: <total performance fee in USD, 0 if not eligible>
+
+  - new_hwm: <new high-water mark NAV per share>'
 gold_answers:
-  primary_result:
+  excess_return:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 4.17
+    tolerance_abs: 0.1
+  fee_eligible_gain:
+    type: scalar
+    expected: -10000000.0
+    tolerance_abs: 100000.0
+  performance_fee:
+    type: scalar
+    expected: 0.0
+    tolerance_abs: 1.0
+  new_hwm:
+    type: scalar
+    expected: 125.00
+    tolerance_abs: 0.01
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct HWM comparison and excess return calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(excess_return - 4.17) <= 0.1
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct fund_accounting methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Hurdle rate adjustment and fee-eligible gain determination
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(fee_eligible_gain - -10000000.0) <= 100000
+  - id: r3
+    description: Performance fee calculation (correctly identifies zero fee)
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(performance_fee - 0.0) <= 1.0
+  - id: r4
+    description: Methodology explanation of HWM and hurdle rate investor protections
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains HWM prevents double-charging and hurdle rate ensures minimum return before fee accrues
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

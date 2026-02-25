@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "daily_accrual": {
     "type": "scalar",
-    "expected": 100000.0,
+    "expected": 19794.52,
+    "tolerance_abs": 50.0
+  },
+  "quarter_total": {
+    "type": "scalar",
+    "expected": 1821096.0,
     "tolerance_abs": 1000.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "fee_per_share": {
+    "type": "scalar",
+    "expected": 0.0364,
+    "tolerance_abs": 0.001
   }
 }

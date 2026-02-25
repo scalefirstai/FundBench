@@ -4,77 +4,225 @@ domain: regulatory
 skill: stress_reporting
 title: Regulatory Stress Reporting Package
 human_time_minutes: 240
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000038765
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Yarrow Credit Opportunities.
+  FUND_NAV: 500000000
+  PORTFOLIO_ALLOCATION:
+    equity_pct: 0.60
+    fixed_income_pct: 0.30
+    cash_pct: 0.10
+  FIXED_INCOME_DURATION: 4.5
+  STRESS_SCENARIOS:
+    - name: 'Market Crash'
+      description: 'Severe equity decline with credit spread widening and a flight-to-quality rate decline'
+      equity_shock: -0.20
+      rate_shock_bps: -100
+      credit_spread_bps: 300
+    - name: 'Rising Rates'
+      description: 'Rapid interest rate increase with modest equity decline and mild credit widening'
+      equity_shock: -0.05
+      rate_shock_bps: 200
+      credit_spread_bps: 50
+    - name: 'Stagflation'
+      description: 'Economic stagnation with persistent inflation driving moderate equity and rate losses'
+      equity_shock: -0.15
+      rate_shock_bps: 150
+      credit_spread_bps: 100
+  LIQUIDITY_BUFFER: 50000000
+task_prompt: 'You are a senior risk and regulatory reporting specialist preparing a comprehensive
+  stress testing and reporting package for Yarrow Credit Opportunities Fund, as required
+  under SEC Form N-PORT Part E and the SEC''s guidance on liquidity risk management programs.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  The SEC requires registered investment companies to conduct stress testing as part of
+  their liquidity risk management programs under Rule 22e-4. Form N-PORT Part E requires
+  funds to report the results of hypothetical stress tests that estimate the impact of
+  changes in certain specified factors on the fund''s NAV. The stress testing framework
+  must cover multiple adverse scenarios including equity market shocks, interest rate
+  changes, and credit spread widening. For each scenario, the fund must estimate portfolio
+  losses, assess liquidity adequacy, and determine whether the fund can meet redemptions
+  under stress without materially affecting remaining shareholders.
 
 
-  Data provided:
+  The stress loss model for this fund uses the following methodology:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security'', ''fund_structure''] %}
+  - Equity P&L = FUND_NAV x equity_pct x equity_shock
 
-  {{ data_json(view) }}
+  - Fixed Income Rate P&L = FUND_NAV x fixed_income_pct x (-FIXED_INCOME_DURATION) x (rate_shock_bps / 10000)
+    Note: When rates fall (negative rate_shock_bps), bond prices rise, producing a gain.
+    When rates rise (positive rate_shock_bps), bond prices fall, producing a loss.
 
-  {% endfor %}
+  - Fixed Income Credit P&L = FUND_NAV x fixed_income_pct x (-FIXED_INCOME_DURATION) x (credit_spread_bps / 10000)
+    Note: Credit spread widening always produces a loss for bond holders.
+
+  - Cash P&L = 0 (cash is unaffected by market stress)
+
+  - Total Scenario P&L = Equity P&L + FI Rate P&L + FI Credit P&L + Cash P&L
 
 
-  Task: Regulatory Stress Reporting Package
+  Fund Parameters:
+
+  - Fund NAV (pre-stress): $500,000,000
+
+  - Portfolio Allocation:
+
+    - Equity: 60% ($300,000,000)
+
+    - Fixed Income: 30% ($150,000,000)
+
+    - Cash: 10% ($50,000,000)
+
+  - Fixed Income Modified Duration: 4.5 years
+
+  - Liquidity Buffer (cash and highly liquid assets): $50,000,000
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Stress Scenarios:
+
+
+  Scenario 1: Market Crash
+
+  Description: Severe equity decline with credit spread widening and a flight-to-quality
+  rate decline.
+
+  - Equity shock: -20% (equity_shock = -0.20)
+
+  - Interest rate shock: -100 bps (rate_shock_bps = -100, rates fall)
+
+  - Credit spread widening: +300 bps (credit_spread_bps = 300)
+
+
+  Scenario 2: Rising Rates
+
+  Description: Rapid interest rate increase with modest equity decline and mild credit
+  widening.
+
+  - Equity shock: -5% (equity_shock = -0.05)
+
+  - Interest rate shock: +200 bps (rate_shock_bps = 200, rates rise)
+
+  - Credit spread widening: +50 bps (credit_spread_bps = 50)
+
+
+  Scenario 3: Stagflation
+
+  Description: Economic stagnation with persistent inflation driving moderate equity and
+  rate losses.
+
+  - Equity shock: -15% (equity_shock = -0.15)
+
+  - Interest rate shock: +150 bps (rate_shock_bps = 150, rates rise)
+
+  - Credit spread widening: +100 bps (credit_spread_bps = 100)
+
+
+  Tasks:
+
+  1. For each of the three stress scenarios, compute the following components separately:
+
+     a. Equity P&L = FUND_NAV x equity_pct x equity_shock
+
+     b. Fixed Income Rate P&L = FUND_NAV x fixed_income_pct x (-FIXED_INCOME_DURATION) x (rate_shock_bps / 10000)
+
+     c. Fixed Income Credit P&L = FUND_NAV x fixed_income_pct x (-FIXED_INCOME_DURATION) x (credit_spread_bps / 10000)
+
+     d. Total Scenario P&L = Equity P&L + FI Rate P&L + FI Credit P&L
+
+     Show all intermediate calculations for each scenario.
+
+
+  2. Identify the worst-case scenario (the one producing the largest absolute loss).
+     Report the worst-case loss as a positive number (worst_case_loss).
+
+
+  3. Compute the post-stress NAV under the worst-case scenario (worst_case_nav).
+     Formula: worst_case_nav = FUND_NAV + Total Scenario P&L (where Total Scenario P&L
+     is negative, so this reduces NAV).
+
+
+  4. Assess liquidity adequacy under stress (liquidity_sufficient). The fund''s liquidity
+     buffer is $50,000,000 in cash and highly liquid assets. Under stress, the fund must
+     be able to meet a reasonable redemption demand (assume 10% of NAV = $50,000,000)
+     without forced asset sales at distressed prices. Determine whether the liquidity
+     buffer is sufficient to meet this threshold. Report true if the buffer covers the
+     assumed redemption demand, false otherwise.
+
+
+  5. Report the total number of scenarios analyzed (scenarios_analyzed).
+
+
+  6. Prepare a comprehensive stress testing narrative that includes:
+
+     a. A summary table of all scenario results showing equity P&L, FI rate P&L, FI
+        credit P&L, total P&L, and post-stress NAV for each scenario.
+
+     b. An analysis of which risk factors contribute most to losses in each scenario.
+
+     c. A comparison of the worst-case loss to the fund''s liquidity buffer and an
+        assessment of the fund''s ability to meet redemptions under stress.
+
+     d. Recommendations for risk mitigation, such as duration management, credit
+        quality targets, or equity hedge overlays.
+
+     e. A discussion of the regulatory requirements under SEC Rule 22e-4 and Form
+        N-PORT Part E, including the role of the board in overseeing the liquidity
+        risk management program and the frequency of stress testing.
+
+
+  Provide your answer as:
+
+  - worst_case_loss: <largest absolute loss across all scenarios, as a positive number in USD>
+
+  - scenarios_analyzed: <total number of stress scenarios evaluated>
+
+  - liquidity_sufficient: <true or false>
+
+  - worst_case_nav: <post-stress NAV under the worst scenario in USD>'
 gold_answers:
-  primary_result:
+  worst_case_loss:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
+    expected: 73500000
+    tolerance_abs: 5000000
+  scenarios_analyzed:
+    type: scalar
+    expected: 3
+    tolerance_abs: 0
+  liquidity_sufficient:
     type: boolean
     expected: true
+  worst_case_nav:
+    type: scalar
+    expected: 426500000
+    tolerance_abs: 5000000
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct worst-case loss computation across all scenarios
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
+    - abs(worst_case_loss - 73500000) <= 5000000
   - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of regulatory analysis, correct application of industry standards
+    description: Correct number of scenarios analyzed and worst-case NAV
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(scenarios_analyzed - 3) <= 0
+    - abs(worst_case_nav - 426500000) <= 5000000
   - id: r3
-    description: Completeness and deliverable quality
+    description: Stress testing methodology covering scenario design rationale, factor decomposition, and duration-based fixed income modeling
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent demonstrates understanding of multi-factor stress testing methodology, correctly decomposes losses by risk factor, explains duration-based bond pricing, and discusses scenario selection rationale covering equity, rate, and credit risk
+  - id: r4
+    description: Reporting completeness including summary table, risk factor analysis, liquidity assessment narrative, mitigation recommendations, and regulatory framework discussion
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent produces a complete stress reporting package with scenario summary table, identifies dominant risk factors per scenario, assesses liquidity buffer adequacy with supporting analysis, provides actionable risk mitigation recommendations, and discusses SEC Rule 22e-4 and Form N-PORT Part E requirements including board oversight
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

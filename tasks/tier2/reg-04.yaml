@@ -4,65 +4,323 @@ domain: regulatory
 skill: 13f_report
 title: 13F Holdings Report Construction
 human_time_minutes: 40
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000019154
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on BrookRidge Convertible.
+  AUM: 425000000
+  AUM_THRESHOLD: 100000000
+  POSITIONS:
+    - name: 'Apple Inc'
+      cusip: '037833100'
+      security_type: 'common_stock'
+      market_value: 50000000
+      shares: 270000
+      reportable_13f: true
+    - name: 'Microsoft Corp'
+      cusip: '594918104'
+      security_type: 'common_stock'
+      market_value: 42000000
+      shares: 100000
+      reportable_13f: true
+    - name: 'Alphabet Inc Cl A'
+      cusip: '02079K305'
+      security_type: 'common_stock'
+      market_value: 33000000
+      shares: 191000
+      reportable_13f: true
+    - name: 'Amazon.com Inc'
+      cusip: '023135106'
+      security_type: 'common_stock'
+      market_value: 28000000
+      shares: 157000
+      reportable_13f: true
+    - name: 'NVIDIA Corp'
+      cusip: '67066G104'
+      security_type: 'common_stock'
+      market_value: 40000000
+      shares: 332000
+      reportable_13f: true
+    - name: 'Tesla Inc'
+      cusip: '88160R101'
+      security_type: 'common_stock'
+      market_value: 22000000
+      shares: 89000
+      reportable_13f: true
+    - name: 'JPMorgan Chase'
+      cusip: '46625H100'
+      security_type: 'common_stock'
+      market_value: 25000000
+      shares: 126000
+      reportable_13f: true
+    - name: 'Visa Inc Cl A'
+      cusip: '92826C839'
+      security_type: 'common_stock'
+      market_value: 20000000
+      shares: 75000
+      reportable_13f: true
+    - name: 'Johnson & Johnson'
+      cusip: '478160104'
+      security_type: 'common_stock'
+      market_value: 18000000
+      shares: 111000
+      reportable_13f: true
+    - name: 'Procter & Gamble'
+      cusip: '742718109'
+      security_type: 'common_stock'
+      market_value: 16000000
+      shares: 101000
+      reportable_13f: true
+    - name: 'SPY ETF'
+      cusip: '78462F103'
+      security_type: 'etf'
+      market_value: 35000000
+      shares: 77000
+      reportable_13f: true
+    - name: 'QQQ ETF'
+      cusip: '46090E103'
+      security_type: 'etf'
+      market_value: 28000000
+      shares: 63000
+      reportable_13f: true
+    - name: 'IWM ETF'
+      cusip: '464287622'
+      security_type: 'etf'
+      market_value: 15000000
+      shares: 72000
+      reportable_13f: true
+    - name: 'Berkshire Hathaway Cl B'
+      cusip: '084670702'
+      security_type: 'common_stock'
+      market_value: 12000000
+      shares: 28000
+      reportable_13f: true
+    - name: 'UnitedHealth Group'
+      cusip: '91324P102'
+      security_type: 'common_stock'
+      market_value: 14000000
+      shares: 27000
+      reportable_13f: true
+    - name: 'Eli Lilly'
+      cusip: '532457108'
+      security_type: 'common_stock'
+      market_value: 11000000
+      shares: 19000
+      reportable_13f: true
+    - name: 'Mastercard Cl A'
+      cusip: '57636Q104'
+      security_type: 'common_stock'
+      market_value: 9000000
+      shares: 20000
+      reportable_13f: true
+    - name: 'Home Depot'
+      cusip: '437076102'
+      security_type: 'common_stock'
+      market_value: 7000000
+      shares: 20000
+      reportable_13f: true
+    - name: 'US Treasury 2Y Note'
+      cusip: '91282CJK7'
+      security_type: 'government_bond'
+      market_value: 50000000
+      par_value: 50000000
+      reportable_13f: false
+    - name: 'US Treasury 10Y Note'
+      cusip: '91282CJL5'
+      security_type: 'government_bond'
+      market_value: 40000000
+      par_value: 40000000
+      reportable_13f: false
+    - name: 'Corp Bond GS 3.5% 2026'
+      cusip: '38141GXJ2'
+      security_type: 'corporate_bond'
+      market_value: 15000000
+      par_value: 15000000
+      reportable_13f: false
+    - name: 'Muni Bond NY 4% 2028'
+      cusip: '64966QAB3'
+      security_type: 'municipal_bond'
+      market_value: 10000000
+      par_value: 10000000
+      reportable_13f: false
+    - name: 'EUR/USD FX Forward'
+      cusip: null
+      security_type: 'fx_forward'
+      market_value: 5000000
+      notional: 20000000
+      reportable_13f: false
+    - name: 'S&P 500 Put Option'
+      cusip: null
+      security_type: 'option'
+      market_value: 3000000
+      notional: 50000000
+      reportable_13f: false
+    - name: 'Private Equity Fund LP'
+      cusip: null
+      security_type: 'private_fund'
+      market_value: 2000000
+      reportable_13f: false
+  FORM_SECTIONS:
+    - 'Cover Page'
+    - 'Summary Page'
+    - 'Information Table'
+    - 'Signature Block'
+task_prompt: 'You are a regulatory reporting analyst constructing a Form 13F holdings report
+  for BrookRidge Convertible Fund.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: 13F Holdings Report Construction
+  SEC Form 13F is a quarterly report filed by institutional investment managers with at
+  least $100 million in qualifying assets under management. The form requires disclosure
+  of all 13F-reportable securities, which include exchange-listed equities, certain ETFs,
+  and equity options. Government bonds, corporate bonds, municipal bonds, FX forwards,
+  and private fund interests are NOT 13F-reportable. The filing consists of four sections:
+  Cover Page, Summary Page, Information Table, and Signature Block.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Fund Parameters:
+
+  - Total AUM: $425,000,000
+
+  - 13F filing AUM threshold: $100,000,000
+
+  - Total positions in portfolio: 25
+
+
+  Portfolio Holdings (name, CUSIP, security type, market value, reportable status):
+
+  13F-Reportable Securities:
+
+  1. Apple Inc - 037833100 - common_stock - $50,000,000 - 270,000 shares
+
+  2. Microsoft Corp - 594918104 - common_stock - $42,000,000 - 100,000 shares
+
+  3. Alphabet Inc Cl A - 02079K305 - common_stock - $33,000,000 - 191,000 shares
+
+  4. Amazon.com Inc - 023135106 - common_stock - $28,000,000 - 157,000 shares
+
+  5. NVIDIA Corp - 67066G104 - common_stock - $40,000,000 - 332,000 shares
+
+  6. Tesla Inc - 88160R101 - common_stock - $22,000,000 - 89,000 shares
+
+  7. JPMorgan Chase - 46625H100 - common_stock - $25,000,000 - 126,000 shares
+
+  8. Visa Inc Cl A - 92826C839 - common_stock - $20,000,000 - 75,000 shares
+
+  9. Johnson & Johnson - 478160104 - common_stock - $18,000,000 - 111,000 shares
+
+  10. Procter & Gamble - 742718109 - common_stock - $16,000,000 - 101,000 shares
+
+  11. SPY ETF - 78462F103 - etf - $35,000,000 - 77,000 shares
+
+  12. QQQ ETF - 46090E103 - etf - $28,000,000 - 63,000 shares
+
+  13. IWM ETF - 464287622 - etf - $15,000,000 - 72,000 shares
+
+  14. Berkshire Hathaway Cl B - 084670702 - common_stock - $12,000,000 - 28,000 shares
+
+  15. UnitedHealth Group - 91324P102 - common_stock - $14,000,000 - 27,000 shares
+
+  16. Eli Lilly - 532457108 - common_stock - $11,000,000 - 19,000 shares
+
+  17. Mastercard Cl A - 57636Q104 - common_stock - $9,000,000 - 20,000 shares
+
+  18. Home Depot - 437076102 - common_stock - $7,000,000 - 20,000 shares
+
+
+  Non-Reportable Securities:
+
+  19. US Treasury 2Y Note - 91282CJK7 - government_bond - $50,000,000
+
+  20. US Treasury 10Y Note - 91282CJL5 - government_bond - $40,000,000
+
+  21. Corp Bond GS 3.5% 2026 - 38141GXJ2 - corporate_bond - $15,000,000
+
+  22. Muni Bond NY 4% 2028 - 64966QAB3 - municipal_bond - $10,000,000
+
+  23. EUR/USD FX Forward - no CUSIP - fx_forward - $5,000,000
+
+  24. S&P 500 Put Option - no CUSIP - option - $3,000,000
+
+  25. Private Equity Fund LP - no CUSIP - private_fund - $2,000,000
+
+
+  Form 13F Required Sections:
+
+  - Cover Page
+
+  - Summary Page
+
+  - Information Table
+
+  - Signature Block
+
+
+  Tasks:
+
+  1. Identify all 13F-reportable positions from the portfolio. A security is 13F-reportable
+     if it appears on the SEC''s Official List of Section 13(f) Securities, which generally
+     includes exchange-traded equities and certain ETFs. Government bonds, corporate bonds,
+     municipal bonds, FX forwards, and private fund interests are excluded. Count the total
+     number of reportable positions (reportable_positions).
+
+  2. Calculate the aggregate market value of all 13F-reportable positions
+     (aggregate_market_value). Sum the market values of all positions identified in step 1.
+
+  3. Verify that all four required sections of the 13F filing are present and accounted for.
+     Report the number of complete form sections (form_sections_complete).
+
+  4. Describe the 13F reporting methodology, including the criteria for determining
+     reportable securities, the filing threshold, CUSIP requirements, and the structure of
+     the Information Table.
+
+
+  Provide your answer as:
+
+  - reportable_positions: <number of 13F-reportable positions>
+
+  - aggregate_market_value: <total market value of reportable positions in USD>
+
+  - form_sections_complete: <number of completed form sections>'
 gold_answers:
-  primary_result:
+  reportable_positions:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 18
+    tolerance_abs: 1
+  aggregate_market_value:
+    type: scalar
+    expected: 425000000
+    tolerance_abs: 5000000
+  form_sections_complete:
+    type: scalar
+    expected: 4
+    tolerance_abs: 0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct identification and count of 13F-reportable positions
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(reportable_positions - 18) <= 1
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct aggregate market value of reportable securities
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(aggregate_market_value - 425000000) <= 5000000
+  - id: r3
+    description: Correct verification of all four 13F form sections
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(form_sections_complete - 4) <= 0
+  - id: r4
+    description: Reporting methodology covering 13F eligibility criteria, SEC Official List, filing threshold, and Information Table structure
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains Section 13(f) security eligibility, references the SEC Official List, describes the $100M threshold, CUSIP-level reporting requirements, and Information Table column structure
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

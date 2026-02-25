@@ -4,77 +4,123 @@ domain: fund_accounting
 skill: equalisation_reserve
 title: Equalisation Reserve Accounting
 human_time_minutes: 150
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_structure
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000003861
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Quarry Infrastructure Fund.
+  FUND_NAV_AT_ENTRY: 105.00
+  CURRENT_NAV: 112.00
+  NEW_INVESTOR_SHARES: 500000
+  ACCRUED_INCOME_PER_SHARE: 2.50
+  PERFORMANCE_SINCE_LAST_DIST: 0.045
+task_prompt: 'You are a senior fund accountant at Quarry Infrastructure Fund performing a comprehensive
+  equalisation reserve calculation for new investor subscriptions.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  Background:
+
+  Quarry Infrastructure Fund uses an equalisation mechanism to ensure that new investors
+  subscribing mid-period do not dilute the income and performance entitlements of existing
+  investors. When new investors subscribe at a NAV that includes accrued but undistributed
+  income, they pay an equalisation credit that is held in reserve and refunded upon the
+  next distribution.
 
 
-  Data provided:
+  There are two components to equalisation:
 
-  {% for view in [''fund_reported_info'', ''fund_structure'', ''yield_curves''] %}
+  (a) Income Equalisation: Compensates for accrued income included in the subscription
+      NAV that the new investor did not earn.
 
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Equalisation Reserve Accounting
+  (b) Performance Equalisation: Compensates for appreciation in NAV since the last
+      distribution that the new investor did not participate in.
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Fund Parameters:
+
+  - Fund NAV per share at the time of investor entry: $105.00
+
+  - Current fund NAV per share: $112.00
+
+  - New investor subscription: 500,000 shares
+
+  - Accrued income per share at subscription date: $2.50
+
+  - Performance appreciation since last distribution: 4.5% (0.045)
+
+
+  Tasks:
+
+  1. Compute the income equalisation credit:
+     equalisation_credit = NEW_INVESTOR_SHARES x ACCRUED_INCOME_PER_SHARE.
+     This represents the portion of accrued income embedded in the subscription price
+     that will be refunded to the new investor upon the next distribution.
+
+  2. Compute the performance equalisation amount. This is the NAV appreciation
+     between the entry NAV and the current NAV, applied to the new investor shares:
+     performance_equalisation = NEW_INVESTOR_SHARES x (CURRENT_NAV - FUND_NAV_AT_ENTRY).
+
+  3. Compute the total equalisation reserve:
+     total_reserve = equalisation_credit + performance_equalisation.
+
+  4. Prepare a detailed accounting analysis that addresses:
+     a. Journal entries for recording the equalisation reserve at subscription.
+     b. The treatment of the equalisation reserve upon the next income distribution
+        (refund to new investors, net against distribution).
+     c. How equalisation prevents dilution of existing investor returns.
+     d. The applicable accounting standards (IFRS vs. US GAAP treatment differences
+        for equalisation in investment funds, including IAS 32 and ASC 946 considerations).
+     e. Tax implications of the equalisation credit refund for investors.
+
+  5. Discuss why infrastructure funds commonly use equalisation mechanisms given
+     their long income accrual cycles and how this differs from daily-dealing
+     mutual funds that use income equalisation through the equalization account method.
+
+
+  Provide your answer as:
+
+  - equalisation_credit: <income equalisation credit in USD>
+
+  - performance_equalisation: <performance equalisation amount in USD>
+
+  - total_reserve: <total equalisation reserve in USD>'
 gold_answers:
-  primary_result:
+  equalisation_credit:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
-    type: boolean
-    expected: true
+    expected: 1250000.0
+    tolerance_abs: 10000.0
+  performance_equalisation:
+    type: scalar
+    expected: 3500000.0
+    tolerance_abs: 50000.0
+  total_reserve:
+    type: scalar
+    expected: 4750000.0
+    tolerance_abs: 50000.0
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Correct income equalisation credit calculation
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
+    - abs(equalisation_credit - 1250000.0) <= 10000
   - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of fund_accounting analysis, correct application of industry standards
-  - id: r3
-    description: Completeness and deliverable quality
+    description: Correct performance equalisation amount
     points: 3
+    auto_gradeable: true
+    checks:
+    - abs(performance_equalisation - 3500000.0) <= 50000
+  - id: r3
+    description: Total equalisation reserve computation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_reserve - 4750000.0) <= 50000
+  - id: r4
+    description: IFRS/GAAP methodology analysis and accounting treatment quality
+    points: 2
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent discusses journal entries, distribution treatment, dilution prevention, and references applicable standards (IAS 32, ASC 946)
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

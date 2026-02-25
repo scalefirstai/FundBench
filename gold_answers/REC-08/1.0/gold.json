@@ -1,11 +1,21 @@
 {
-  "primary_result": {
+  "total_exposure": {
     "type": "scalar",
-    "expected": 250000.0,
-    "tolerance_abs": 5000.0
+    "expected": 45000000,
+    "tolerance_abs": 1000000.0
   },
-  "completeness_flag": {
+  "valuation_disputes": {
+    "type": "scalar",
+    "expected": 2,
+    "tolerance_abs": 0.0
+  },
+  "collateral_coverage_ratio": {
+    "type": "scalar",
+    "expected": 1.05,
+    "tolerance_abs": 0.05
+  },
+  "fully_reconciled": {
     "type": "boolean",
-    "expected": true
+    "expected": false
   }
 }

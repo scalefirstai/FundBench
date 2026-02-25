@@ -1,10 +1,15 @@
 {
-  "primary_result": {
+  "intrinsic_value": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 600000,
+    "tolerance_abs": 100.0
   },
-  "verification_flag": {
+  "net_profit": {
+    "type": "scalar",
+    "expected": 175000,
+    "tolerance_abs": 100.0
+  },
+  "exercise_decision": {
     "type": "boolean",
     "expected": true
   }

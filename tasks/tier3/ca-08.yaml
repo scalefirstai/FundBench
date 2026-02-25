@@ -4,55 +4,196 @@ domain: corporate_actions
 skill: voluntary_mandatory
 title: Voluntary vs. Mandatory Action Classification
 human_time_minutes: 150
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: security_master
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000019154
-  TASK_PERIOD_START: '2024-01-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations specialist performing a comprehensive analysis for Upland ESG Leaders.
+  CORPORATE_ACTIONS:
+  - id: 1
+    type: stock_split
+    description: '2-for-1 stock split'
+    company: 'TechCorp Inc'
+    record_date: '2024-08-15'
+    deadline: null
+  - id: 2
+    type: rights_issue
+    description: '1:4 rights offering at $25'
+    company: 'MedPharm Ltd'
+    record_date: '2024-08-20'
+    deadline: '2024-09-05'
+  - id: 3
+    type: cash_dividend
+    description: '$1.50 quarterly dividend'
+    company: 'Utilities Corp'
+    record_date: '2024-08-25'
+    deadline: null
+  - id: 4
+    type: tender_offer
+    description: 'Partial tender at $55/share'
+    company: 'IndustrialCo'
+    record_date: '2024-09-01'
+    deadline: '2024-09-20'
+  - id: 5
+    type: merger
+    description: 'All-cash acquisition at $85/share'
+    company: 'RetailGroup'
+    record_date: '2024-09-10'
+    deadline: '2024-09-30'
+  - id: 6
+    type: spinoff
+    description: '1:5 spinoff of tech division'
+    company: 'ConglomCorp'
+    record_date: '2024-09-15'
+    deadline: null
+  - id: 7
+    type: exchange_offer
+    description: 'Exchange 1 share for 0.8 shares of AcquirerCo'
+    company: 'TargetInc'
+    record_date: '2024-09-20'
+    deadline: '2024-10-10'
+  - id: 8
+    type: name_change
+    description: 'Corporate name change to NewBrandCo'
+    company: 'OldBrandInc'
+    record_date: '2024-10-01'
+    deadline: null
+task_prompt: 'You are a senior fund operations specialist performing a comprehensive corporate
+  actions analysis for Upland ESG Leaders.
 
 
-  This is a complex, multi-step task requiring end-to-end operational analysis.
+  This is a complex, multi-step task requiring classification of corporate actions,
+  decision-making analysis, timeline management, and fund impact assessment.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''security_master'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Voluntary vs. Mandatory Action Classification
+  Upland ESG Leaders holds positions across multiple companies that have announced
+  corporate actions during Q3-Q4 2024. As the operations specialist, you must classify
+  each action as voluntary or mandatory, establish a processing timeline, analyze
+  the decision requirements for voluntary actions, and assess the overall impact on
+  the fund.
 
 
-  Perform the complete analysis. For each step, show your work and cite evidence from the provided data. Produce a structured
-  output with all required deliverables.'
+  Corporate Actions Portfolio:
+
+  The following 8 corporate actions require processing:
+
+
+  1. TechCorp Inc - 2-for-1 stock split
+
+     Record date: 2024-08-15 | Decision deadline: None
+
+
+  2. MedPharm Ltd - 1:4 rights offering at $25
+
+     Record date: 2024-08-20 | Decision deadline: 2024-09-05
+
+
+  3. Utilities Corp - $1.50 quarterly dividend
+
+     Record date: 2024-08-25 | Decision deadline: None
+
+
+  4. IndustrialCo - Partial tender at $55/share
+
+     Record date: 2024-09-01 | Decision deadline: 2024-09-20
+
+
+  5. RetailGroup - All-cash acquisition at $85/share
+
+     Record date: 2024-09-10 | Decision deadline: 2024-09-30
+
+
+  6. ConglomCorp - 1:5 spinoff of tech division
+
+     Record date: 2024-09-15 | Decision deadline: None
+
+
+  7. TargetInc - Exchange 1 share for 0.8 shares of AcquirerCo
+
+     Record date: 2024-09-20 | Decision deadline: 2024-10-10
+
+
+  8. OldBrandInc - Corporate name change to NewBrandCo
+
+     Record date: 2024-10-01 | Decision deadline: None
+
+
+  Classification Criteria:
+
+  - MANDATORY actions are those that apply automatically to all shareholders with no
+    election or decision required. The shareholder receives the outcome without taking
+    any action. Examples include stock splits, cash dividends, mandatory mergers,
+    spin-offs, and name changes.
+
+  - VOLUNTARY actions are those that require the shareholder to make an election or
+    decision by a specified deadline. The shareholder must actively choose to participate,
+    and failure to act may result in a default outcome. Examples include rights issues
+    (exercise or sell rights), tender offers (tender or hold), and exchange offers
+    (accept or reject).
+
+  - Key distinguishing factor: If there is a decision deadline and the shareholder
+    must elect to participate, the action is voluntary. If the action occurs
+    automatically regardless of shareholder action, it is mandatory.
+
+
+  Tasks:
+
+  1. Classify each of the 8 corporate actions as either "voluntary" or "mandatory"
+     based on the criteria above. Count the total number of voluntary and mandatory
+     actions separately. Report voluntary_count and mandatory_count.
+
+  2. For each corporate action, provide the classification rationale explaining why
+     it falls into the voluntary or mandatory category. Reference the decision deadline
+     (or lack thereof) and whether shareholder election is required.
+
+  3. Determine how many of the 8 classifications are correct based on standard industry
+     definitions. Report correct_classifications as the number out of 8 that match
+     the standard classification. The correct classifications are:
+     - Mandatory: stock_split, cash_dividend, merger, spinoff, name_change
+     - Voluntary: rights_issue, tender_offer, exchange_offer
+
+  4. Create a complete processing timeline ordered by date, showing for each action:
+     the record date, any decision deadline, the action type, and the required
+     processing steps (e.g., position adjustment, cash settlement, election submission,
+     cost basis reallocation). Report process_timeline_complete as true if all 8
+     actions have been included with their dates and processing steps, false otherwise.
+
+  5. For each voluntary action, analyze the decision factors the fund manager should
+     consider, including:
+     - Rights issue: subscription cost vs. market value, dilution if not exercised,
+       cash availability
+     - Tender offer: premium analysis, portfolio impact, tax implications
+     - Exchange offer: valuation comparison, strategic fit, liquidity considerations
+
+  6. Assess the overall operational impact on Upland ESG Leaders, including:
+     - Total number of position adjustments required
+     - Cash flow implications (inflows and outflows)
+     - Systems and record-keeping updates needed
+     - Regulatory reporting considerations for an ESG-focused fund
+
+
+  Provide your answer as:
+
+  - voluntary_count: <number of voluntary actions>
+
+  - mandatory_count: <number of mandatory actions>
+
+  - correct_classifications: <number of correct classifications out of 8>
+
+  - process_timeline_complete: <true or false>'
 gold_answers:
-  primary_result:
+  voluntary_count:
     type: scalar
-    expected: 250000.0
-    tolerance_abs: 5000.0
-  completeness_flag:
+    expected: 3
+    tolerance_abs: 0.0
+  mandatory_count:
+    type: scalar
+    expected: 5
+    tolerance_abs: 0.0
+  correct_classifications:
+    type: scalar
+    expected: 8
+    tolerance_abs: 1.0
+  process_timeline_complete:
     type: boolean
     expected: true
 evaluation:
@@ -60,21 +201,29 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary analysis correct
+    description: Classification accuracy for voluntary and mandatory counts
     points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 250000.0) <= 5000
+    - abs(voluntary_count - 3) <= 0.0
+    - abs(mandatory_count - 5) <= 0.0
   - id: r2
-    description: Methodology and reasoning quality
-    points: 4
-    auto_gradeable: false
-    notes: Evaluate depth of corporate_actions analysis, correct application of industry standards
-  - id: r3
-    description: Completeness and deliverable quality
+    description: Decision logic and classification rationale for each action
     points: 3
     auto_gradeable: false
-    notes: Verify all required output sections present and well-structured
+    notes: Verify agent provides correct reasoning for each classification, references election requirements and deadlines, and correctly identifies stock_split, cash_dividend, merger, spinoff, and name_change as mandatory and rights_issue, tender_offer, and exchange_offer as voluntary
+  - id: r3
+    description: Processing timeline completeness covering all 8 actions with dates and steps
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(correct_classifications - 8) <= 1.0
+    - process_timeline_complete == true
+  - id: r4
+    description: Fund impact analysis including cash flows, position adjustments, and ESG considerations
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent provides comprehensive operational impact assessment covering position adjustments, cash flow implications, systems updates, and regulatory or ESG-specific reporting considerations
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "cash_proceeds": {
     "type": "scalar",
-    "expected": 100000.0,
+    "expected": 6375000,
+    "tolerance_abs": 100.0
+  },
+  "stock_received_value": {
+    "type": "scalar",
+    "expected": 4500000,
+    "tolerance_abs": 100.0
+  },
+  "total_consideration": {
+    "type": "scalar",
+    "expected": 10875000,
     "tolerance_abs": 1000.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "realized_gain": {
+    "type": "scalar",
+    "expected": 6750000,
+    "tolerance_abs": 1000.0
   }
 }

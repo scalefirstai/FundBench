@@ -1,10 +1,15 @@
 {
-  "primary_result": {
+  "breaks_identified": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 2,
+    "tolerance_abs": 0.0
   },
-  "verification_flag": {
+  "break_amount_total": {
+    "type": "scalar",
+    "expected": 340425,
+    "tolerance_abs": 10000.0
+  },
+  "root_causes_correct": {
     "type": "boolean",
     "expected": true
   }

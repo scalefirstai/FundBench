@@ -4,65 +4,109 @@ domain: investment_operations
 skill: futures_pnl
 title: Futures P&L and Margin Calculation
 human_time_minutes: 40
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000038765
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  CONTRACT_SIZE: 50
+  NUM_CONTRACTS: 100
+  ENTRY_PRICE: 4500.00
+  SETTLEMENT_PRICE: 4535.00
+  INITIAL_MARGIN: 12500
+  MAINTENANCE_MARGIN: 10000
 task_prompt: 'You are a senior fund operations analyst working on Northstar Technology Fund.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Futures P&L and Margin Calculation
+  Northstar Technology Fund holds a long position in E-mini S&P 500 futures contracts.
+  At the end of the trading day, you must calculate the daily mark-to-market P&L,
+  determine the variation margin flow, and compute the total notional exposure of the
+  position. The fund entered the position at the beginning of the day and the contracts
+  settled at the end-of-day settlement price.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Position and Contract Parameters:
+
+  - Contract multiplier (contract size): 50 (USD per index point)
+
+  - Number of contracts held (long): 100
+
+  - Entry price: 4,500.00 index points
+
+  - End-of-day settlement price: 4,535.00 index points
+
+  - Initial margin requirement per contract: $12,500
+
+  - Maintenance margin requirement per contract: $10,000
+
+
+  Tasks:
+
+  1. Calculate the daily mark-to-market P&L for the position. Use the formula:
+     daily_pnl = NUM_CONTRACTS x CONTRACT_SIZE x (SETTLEMENT_PRICE - ENTRY_PRICE).
+     This represents the cash flow from the daily settlement process.
+
+  2. Calculate the variation margin. In futures daily settlement, the variation margin
+     equals the daily P&L. A positive value means the fund receives margin credit;
+     a negative value means the fund must post additional margin. Report the variation
+     margin as: variation_margin = daily_pnl (from step 1).
+
+  3. Calculate the total notional exposure of the futures position at the settlement
+     price. Use the formula:
+     total_exposure = NUM_CONTRACTS x CONTRACT_SIZE x SETTLEMENT_PRICE.
+
+  4. Discuss the margin methodology: explain how the initial margin and maintenance
+     margin levels interact, under what conditions a margin call would be triggered,
+     and how the variation margin settlement process works for exchange-traded futures
+     under the standard daily mark-to-market regime.
+
+
+  Provide your answer as:
+
+  - daily_pnl: <daily mark-to-market profit or loss in USD>
+
+  - variation_margin: <variation margin flow in USD>
+
+  - total_exposure: <total notional exposure in USD>'
 gold_answers:
-  primary_result:
+  daily_pnl:
     type: scalar
-    expected: 100000.0
+    expected: 175000
+    tolerance_abs: 100.0
+  variation_margin:
+    type: scalar
+    expected: 175000
+    tolerance_abs: 100.0
+  total_exposure:
+    type: scalar
+    expected: 22675000
     tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Daily P&L calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(daily_pnl - 175000) <= 100.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct investment_operations methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Variation margin determination
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(variation_margin - 175000) <= 100.0
+  - id: r3
+    description: Total notional exposure calculation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(total_exposure - 22675000) <= 1000.0
+  - id: r4
+    description: Margin methodology explanation covering initial vs maintenance margin, margin call triggers, and daily settlement process
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains the relationship between initial and maintenance margin, describes margin call trigger conditions, and correctly describes the daily mark-to-market variation margin settlement process for exchange-traded futures
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

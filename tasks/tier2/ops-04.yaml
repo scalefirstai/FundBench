@@ -4,42 +4,79 @@ domain: investment_operations
 skill: option_expiry
 title: Option Expiry Processing
 human_time_minutes: 35
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000044321
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  OPTION_TYPE: call
+  STRIKE: 150.00
+  UNDERLYING_PRICE: 162.00
+  CONTRACTS: 500
+  MULTIPLIER: 100
+  PREMIUM_PAID: 8.50
 task_prompt: 'You are a senior fund operations analyst working on Oakridge Small-Cap Value.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Option Expiry Processing
+  Oakridge Small-Cap Value holds a long position in equity call options that are
+  approaching expiration. You must determine whether the options should be exercised,
+  calculate the intrinsic value of the position, and compute the net profit or loss
+  after accounting for the premium paid. The options are American-style and expire
+  at the close of the current trading day.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Option Position Parameters:
+
+  - Option type: Call
+
+  - Strike price: $150.00
+
+  - Current underlying stock price at expiration: $162.00
+
+  - Number of option contracts held (long): 500
+
+  - Contract multiplier: 100 shares per contract
+
+  - Premium paid per share when the options were purchased: $8.50
+
+
+  Tasks:
+
+  1. Determine the exercise decision. A call option should be exercised if the
+     underlying price exceeds the strike price (i.e., the option is in-the-money).
+     Report exercise_decision as true if the option should be exercised, false
+     otherwise.
+
+  2. Calculate the intrinsic value of the entire position. Use the formula:
+     intrinsic_value = (UNDERLYING_PRICE - STRIKE) x CONTRACTS x MULTIPLIER.
+     If the option is out-of-the-money, intrinsic value is zero.
+
+  3. Calculate the net profit or loss on the position. Use the formula:
+     net_profit = intrinsic_value - (PREMIUM_PAID x CONTRACTS x MULTIPLIER).
+     A positive result indicates a net gain; a negative result indicates a net loss.
+
+  4. Describe the settlement mechanics for exercised equity options, including the
+     timeline for share delivery (T+1 for exercise notice, T+2 for settlement),
+     the role of the Options Clearing Corporation (OCC), and how the fund''s
+     custodian would process the resulting stock position.
+
+
+  Provide your answer as:
+
+  - intrinsic_value: <total intrinsic value of the option position in USD>
+
+  - net_profit: <net profit or loss after premium in USD>
+
+  - exercise_decision: <true or false>'
 gold_answers:
-  primary_result:
+  intrinsic_value:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 600000
+    tolerance_abs: 100.0
+  net_profit:
+    type: scalar
+    expected: 175000
+    tolerance_abs: 100.0
+  exercise_decision:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +84,28 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Intrinsic value calculation
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(intrinsic_value - 600000) <= 100.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct investment_operations methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Exercise decision correctness
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - exercise_decision == true
+  - id: r3
+    description: Net profit calculation after premium
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(net_profit - 175000) <= 100.0
+  - id: r4
+    description: Settlement mechanics explanation for exercised equity options
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent discusses the OCC exercise and assignment process, the T+1 exercise notice and T+2 settlement timeline, and how the custodian books the resulting equity position
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

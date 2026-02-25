@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "rights_entitled": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 25000,
+    "tolerance_abs": 1.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "theoretical_ex_rights_price": {
+    "type": "scalar",
+    "expected": 57.00,
+    "tolerance_abs": 0.10
+  },
+  "total_subscription_cost": {
+    "type": "scalar",
+    "expected": 1125000,
+    "tolerance_abs": 100.0
   }
 }

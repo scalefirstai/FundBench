@@ -4,65 +4,196 @@ domain: performance
 skill: peer_group_ranking
 title: Peer Group Ranking
 human_time_minutes: 30
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: yield_curves
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000011563
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
+  FUND_RETURN: 0.1245
+  PEER_RETURNS:
+  - fund_name: 'Peer Fund 1'
+    return: 0.0856
+  - fund_name: 'Peer Fund 2'
+    return: 0.0923
+  - fund_name: 'Peer Fund 3'
+    return: 0.0745
+  - fund_name: 'Peer Fund 4'
+    return: 0.1102
+  - fund_name: 'Peer Fund 5'
+    return: 0.0634
+  - fund_name: 'Peer Fund 6'
+    return: 0.1187
+  - fund_name: 'Peer Fund 7'
+    return: 0.0978
+  - fund_name: 'Peer Fund 8'
+    return: 0.1056
+  - fund_name: 'Peer Fund 9'
+    return: 0.0812
+  - fund_name: 'Peer Fund 10'
+    return: 0.1321
+  - fund_name: 'Peer Fund 11'
+    return: 0.0567
+  - fund_name: 'Peer Fund 12'
+    return: 0.1089
+  - fund_name: 'Peer Fund 13'
+    return: 0.0734
+  - fund_name: 'Peer Fund 14'
+    return: 0.1156
+  - fund_name: 'Peer Fund 15'
+    return: 0.0889
+  - fund_name: 'Peer Fund 16'
+    return: 0.1278
+  - fund_name: 'Peer Fund 17'
+    return: 0.0945
+  - fund_name: 'Peer Fund 18'
+    return: 0.1034
+  - fund_name: 'Peer Fund 19'
+    return: 0.0678
+  TOTAL_FUNDS: 20
 task_prompt: 'You are a senior fund operations analyst working on Westfield International Growth.
 
 
-  Data provided:
+  Scenario:
 
-  {% for view in [''fund_reported_info'', ''yield_curves''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Peer Group Ranking
+  Westfield International Growth is an international growth equity fund. You must
+  evaluate its performance relative to a peer group of 19 comparable international
+  growth funds. The peer group analysis requires computing the fund''s rank, percentile,
+  quartile placement, and excess return versus the peer group median.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Fund and Peer Group Return Data (annual returns):
+
+
+  Westfield International Growth: 12.45%
+
+
+  Peer funds:
+
+  - Peer Fund 1:  8.56%
+
+  - Peer Fund 2:  9.23%
+
+  - Peer Fund 3:  7.45%
+
+  - Peer Fund 4:  11.02%
+
+  - Peer Fund 5:  6.34%
+
+  - Peer Fund 6:  11.87%
+
+  - Peer Fund 7:  9.78%
+
+  - Peer Fund 8:  10.56%
+
+  - Peer Fund 9:  8.12%
+
+  - Peer Fund 10: 13.21%
+
+  - Peer Fund 11: 5.67%
+
+  - Peer Fund 12: 10.89%
+
+  - Peer Fund 13: 7.34%
+
+  - Peer Fund 14: 11.56%
+
+  - Peer Fund 15: 8.89%
+
+  - Peer Fund 16: 12.78%
+
+  - Peer Fund 17: 9.45%
+
+  - Peer Fund 18: 10.34%
+
+  - Peer Fund 19: 6.78%
+
+
+  Total funds in peer universe (including Westfield): 20
+
+
+  Tasks:
+
+  1. Rank Westfield International Growth within the full peer universe of 20 funds
+     (including itself). Rank 1 = highest return. Determine the fund''s ordinal rank.
+
+  2. Compute the percentile rank using the formula:
+     percentile_rank = ((TOTAL_FUNDS - rank) / TOTAL_FUNDS) * 100
+     where rank is the ordinal position (1 = best). A higher percentile indicates
+     better relative performance. Report percentile_rank as a number (e.g., 85
+     means 85th percentile).
+
+  3. Determine the quartile placement. Use the standard convention:
+     - Quartile 1 (top 25%): percentile >= 75
+     - Quartile 2 (25th-50th): 50 <= percentile < 75
+     - Quartile 3 (50th-75th): 25 <= percentile < 50
+     - Quartile 4 (bottom 25%): percentile < 25
+     Report quartile as an integer (1, 2, 3, or 4).
+
+  4. Compute the peer group median return. Use only the 19 peer fund returns
+     (excluding Westfield itself). For 19 values, the median is the 10th value when
+     sorted in ascending order. Report peer_median_return as a percentage.
+
+  5. Compute the excess return versus the peer median:
+     excess_vs_median = fund_return - peer_median_return
+     Report excess_vs_median as a percentage (e.g., 3.0 means 3.0%).
+
+  6. Discuss the methodology and limitations of peer group ranking analysis,
+     including survivorship bias, peer group selection criteria, and the
+     appropriateness of comparing funds with potentially different mandates,
+     risk profiles, and geographic exposures.
+
+
+  Provide your answer as:
+
+  - percentile_rank: <percentile rank as a number>
+
+  - quartile: <quartile as an integer, 1-4>
+
+  - peer_median_return: <peer group median return as a percentage>
+
+  - excess_vs_median: <excess return vs peer median as a percentage>'
 gold_answers:
-  primary_result:
+  percentile_rank:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
-    type: boolean
-    expected: true
+    expected: 85
+    tolerance_abs: 5.0
+  quartile:
+    type: scalar
+    expected: 1
+    tolerance_abs: 0.0
+  peer_median_return:
+    type: scalar
+    expected: 9.45
+    tolerance_abs: 0.5
+  excess_vs_median:
+    type: scalar
+    expected: 3.0
+    tolerance_abs: 0.5
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Percentile ranking computation correct
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(percentile_rank - 85) <= 5.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct performance methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Quartile classification correct
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(quartile - 1) <= 0.0
+  - id: r3
+    description: Peer median and excess return statistical analysis
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(peer_median_return - 9.45) <= 0.5
+    - abs(excess_vs_median - 3.0) <= 0.5
+  - id: r4
+    description: Peer selection methodology and limitations discussion
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent discusses survivorship bias, peer group construction challenges, and limitations of comparing funds with different mandates or risk profiles within the same peer universe
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

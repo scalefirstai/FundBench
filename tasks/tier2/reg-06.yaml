@@ -4,65 +4,124 @@ domain: regulatory
 skill: swing_pricing
 title: Swing Pricing NAV Adjustment
 human_time_minutes: 50
-data_requirements:
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000042100
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Driftwood Real Estate.
+  FUND_NAV: 500000000
+  NET_REDEMPTIONS: 25000000
+  SWING_THRESHOLD_PCT: 2.0
+  SWING_FACTOR_BPS: 50
+  TRANSACTION_COST_BPS: 35
+  SHARES_OUTSTANDING: 20000000
+task_prompt: 'You are a fund pricing specialist evaluating swing pricing adjustments for
+  Driftwood Real Estate Fund.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''fund_reported_info'', ''investment_or_security''] %}
+  Swing pricing is an SEC-permitted mechanism under Rule 22c-1 that allows open-end funds
+  to adjust their net asset value (NAV) to pass on the transaction costs of shareholder
+  activity to the transacting shareholders rather than diluting existing shareholders.
+  When net capital activity (subscriptions or redemptions) exceeds a defined threshold
+  as a percentage of fund NAV, the fund ''swings'' the NAV by a predetermined swing factor.
+  For net redemptions, the NAV is adjusted downward so redeeming shareholders bear the
+  cost of liquidating portfolio positions. The swing factor is expressed in basis points
+  (bps) and reflects estimated transaction costs including bid-ask spreads, market impact,
+  and brokerage commissions.
 
-  {{ data_json(view) }}
 
-  {% endfor %}
+  Fund Parameters:
+
+  - Fund NAV (pre-swing): $500,000,000
+
+  - Net redemptions for the day: $25,000,000
+
+  - Swing threshold: 2.0% of NAV
+
+  - Swing factor: 50 basis points (bps)
+
+  - Estimated transaction cost: 35 basis points (bps)
+
+  - Shares outstanding: 20,000,000
 
 
-  Task: Swing Pricing NAV Adjustment
+  Tasks:
+
+  1. Calculate the net redemption as a percentage of fund NAV (redemption_pct).
+     Formula: redemption_pct = (NET_REDEMPTIONS / FUND_NAV) x 100.
+
+  2. Determine whether the swing pricing mechanism is triggered (swing_triggered).
+     The swing is triggered when redemption_pct exceeds the SWING_THRESHOLD_PCT.
+     Report true if triggered, false otherwise.
+
+  3. If swing pricing is triggered, calculate the swing adjustment amount in dollars
+     (swing_adjustment). This represents the total NAV reduction applied.
+     Formula: swing_adjustment = FUND_NAV x (SWING_FACTOR_BPS / 10000).
+     If swing pricing is not triggered, report swing_adjustment as 0.
+
+  4. Calculate the adjusted NAV after applying the swing adjustment (adjusted_nav).
+     Formula: adjusted_nav = FUND_NAV - swing_adjustment.
+     This is the NAV at which redeeming shareholders will transact.
+
+  5. Discuss the regulatory framework for swing pricing, including:
+     - How swing pricing protects remaining shareholders from dilution
+     - The relationship between the swing factor (50 bps) and actual transaction costs (35 bps)
+     - The role of the swing threshold in balancing protection and operational complexity
+     - SEC requirements for board oversight and disclosure of swing pricing policies
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Provide your answer as:
+
+  - redemption_pct: <net redemptions as percentage of NAV>
+
+  - swing_triggered: <true or false>
+
+  - swing_adjustment: <dollar amount of NAV swing adjustment>
+
+  - adjusted_nav: <NAV after swing adjustment in USD>'
 gold_answers:
-  primary_result:
+  redemption_pct:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 5.0
+    tolerance_abs: 0.1
+  swing_triggered:
     type: boolean
     expected: true
+  swing_adjustment:
+    type: scalar
+    expected: 2500000
+    tolerance_abs: 10000
+  adjusted_nav:
+    type: scalar
+    expected: 497500000
+    tolerance_abs: 50000
 evaluation:
   method: rubric_decomposed
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct threshold determination and swing trigger decision
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(redemption_pct - 5.0) <= 0.1
+    - swing_triggered == true
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct regulatory methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Correct swing adjustment calculation
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(swing_adjustment - 2500000) <= 10000
+  - id: r3
+    description: Correct adjusted NAV computation
+    points: 2
+    auto_gradeable: true
+    checks:
+    - abs(adjusted_nav - 497500000) <= 50000
+  - id: r4
+    description: Regulatory compliance discussion covering dilution protection, swing factor vs transaction cost relationship, threshold rationale, and SEC oversight requirements
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent explains the anti-dilution rationale, discusses why the swing factor exceeds transaction costs as a buffer, describes the threshold mechanism, and references SEC Rule 22c-1 board governance and disclosure requirements
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

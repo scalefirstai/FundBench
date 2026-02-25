@@ -1,11 +1,21 @@
 {
-  "primary_result": {
+  "redemption_pct": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 5.0,
+    "tolerance_abs": 0.1
   },
-  "verification_flag": {
+  "swing_triggered": {
     "type": "boolean",
     "expected": true
+  },
+  "swing_adjustment": {
+    "type": "scalar",
+    "expected": 2500000,
+    "tolerance_abs": 10000
+  },
+  "adjusted_nav": {
+    "type": "scalar",
+    "expected": 497500000,
+    "tolerance_abs": 50000
   }
 }

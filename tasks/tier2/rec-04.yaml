@@ -4,42 +4,142 @@ domain: reconciliation
 skill: corporate_action_break
 title: Corporate Action Break Resolution
 human_time_minutes: 45
-data_requirements:
-- view: investment_or_security
-  filter:
-    series_id: ${TASK_SERIES_ID}
-    period_of_report:
-      gte: ${TASK_PERIOD_START}
-      lte: ${TASK_PERIOD_END}
-- view: fund_reported_info
-  filter:
-    series_id: ${TASK_SERIES_ID}
+data_requirements: []
 task_params:
-  TASK_SERIES_ID: S000013107
-  TASK_PERIOD_START: '2024-07-01'
-  TASK_PERIOD_END: '2024-09-30'
-task_prompt: 'You are a senior fund operations analyst working on Frontier Emerging Markets.
+  PRE_ACTION_POSITIONS:
+    - cusip: '594918104'
+      name: 'Microsoft Corp'
+      shares: 30000
+      price: 415.20
+      market_value: 12456000
+    - cusip: '037833100'
+      name: 'Apple Inc'
+      shares: 20000
+      price: 185.50
+      market_value: 3710000
+  CORPORATE_ACTIONS:
+    - type: 'special_dividend'
+      cusip: '594918104'
+      name: 'Microsoft Corp'
+      ex_date: '2024-08-15'
+      record_date: '2024-08-14'
+      pay_date: '2024-08-29'
+      rate_per_share: 3.00
+      expected_cash: 90000
+    - type: 'stock_split'
+      cusip: '037833100'
+      name: 'Apple Inc'
+      ex_date: '2024-08-20'
+      split_ratio: '4:1'
+      pre_split_shares: 20000
+      post_split_shares_expected: 80000
+      pre_split_price: 185.50
+      post_split_price_expected: 46.375
+  POST_ACTION_RECORDS:
+    - cusip: '594918104'
+      name: 'Microsoft Corp'
+      shares: 30000
+      price: 415.20
+      market_value: 12456000
+      cash_received: 0
+    - cusip: '037833100'
+      name: 'Apple Inc'
+      shares: 74600
+      price: 46.375
+      market_value: 3459550
+task_prompt: 'You are a senior fund operations analyst responsible for corporate action
+  reconciliation on the Frontier Emerging Markets portfolio.
 
 
-  Data provided:
+  Background:
 
-  {% for view in [''investment_or_security'', ''fund_reported_info''] %}
-
-  {{ data_json(view) }}
-
-  {% endfor %}
-
-
-  Task: Corporate Action Break Resolution
+  Two corporate actions were processed during the reporting period. Your task is to
+  reconcile the pre-action and post-action positions, identify any breaks (discrepancies
+  between expected and actual post-action records), quantify the dollar impact of each
+  break, and recommend corrective actions.
 
 
-  Perform the analysis as described and provide structured output with clearly labeled results.'
+  Pre-Action Positions (as of day before ex-date):
+
+  | CUSIP       | Security Name   | Shares  | Price    | Market Value   |
+
+  |-------------|-----------------|---------|----------|----------------|
+
+  | 594918104   | Microsoft Corp  | 30,000  | $415.20  | $12,456,000    |
+
+  | 037833100   | Apple Inc       | 20,000  | $185.50  | $3,710,000     |
+
+
+  Corporate Actions:
+
+  1. Microsoft Corp (594918104) - Special Cash Dividend
+     - Ex-Date: 2024-08-15
+     - Record Date: 2024-08-14
+     - Pay Date: 2024-08-29
+     - Rate per Share: $3.00
+     - Expected Cash: 30,000 shares x $3.00 = $90,000
+
+  2. Apple Inc (037833100) - Stock Split (4:1)
+     - Ex-Date: 2024-08-20
+     - Split Ratio: 4-for-1
+     - Pre-Split Shares: 20,000
+     - Expected Post-Split Shares: 80,000
+     - Pre-Split Price: $185.50
+     - Expected Post-Split Price: $46.375
+
+
+  Post-Action Records (from custodian):
+
+  | CUSIP       | Security Name   | Shares  | Price    | Market Value   | Cash Received |
+
+  |-------------|-----------------|---------|----------|----------------|---------------|
+
+  | 594918104   | Microsoft Corp  | 30,000  | $415.20  | $12,456,000    | $0            |
+
+  | 037833100   | Apple Inc       | 74,600  | $46.375  | $3,459,550     |               |
+
+
+  Tasks:
+
+  1. Identify all breaks between expected and actual post-action records.
+     For the special dividend: compare expected_cash ($90,000) vs cash_received ($0).
+     For the stock split: compare expected post-split shares (80,000) vs actual shares (74,600).
+     Report breaks_identified as the total number of distinct breaks found.
+
+  2. Quantify the dollar amount of each break:
+     - Dividend break: expected_cash - cash_received = $90,000 - $0 = break amount.
+     - Split break: missing shares = (expected_shares - actual_shares) x post_split_price
+       = (80,000 - 74,600) x $46.375 = break amount.
+     Sum all break amounts and report as break_amount_total.
+
+  3. For each break, determine the root cause:
+     - Was the dividend missed due to ex-date timing, custodian processing delay, or
+       entitlement error?
+     - Was the split partially processed, and if so, what caused the shortfall of 5,400 shares?
+     Report root_causes_correct as true if you identify plausible root causes for both breaks.
+
+  4. Recommend resolution steps for each break, including custodian notification procedures,
+     expected settlement timelines, and escalation protocols if breaks are not resolved
+     within standard SLA windows.
+
+
+  Provide your answer as:
+
+  - breaks_identified: <number of distinct breaks>
+
+  - break_amount_total: <total dollar amount of all breaks>
+
+  - root_causes_correct: <true or false>'
 gold_answers:
-  primary_result:
+  breaks_identified:
     type: scalar
-    expected: 100000.0
-    tolerance_abs: 1000.0
-  verification_flag:
+    expected: 2
+    tolerance_abs: 0.0
+  break_amount_total:
+    type: scalar
+    expected: 340425
+    tolerance_abs: 10000.0
+  root_causes_correct:
     type: boolean
     expected: true
 evaluation:
@@ -47,22 +147,27 @@ evaluation:
   max_score: 10
   rubrics:
   - id: r1
-    description: Primary computation correct
-    points: 4
+    description: Correct identification of both corporate action breaks (missed dividend and partial split)
+    points: 3
     auto_gradeable: true
     checks:
-    - abs(primary_result - 100000.0) <= 1000
+    - abs(breaks_identified - 2) <= 0.0
   - id: r2
-    description: Methodology and approach
-    points: 3
-    auto_gradeable: false
-    notes: Verify correct reconciliation methodology applied
-  - id: r3
-    description: Verification and cross-checks
+    description: Accurate quantification of total break amount
     points: 3
     auto_gradeable: true
     checks:
-    - verification_flag == true
+    - abs(break_amount_total - 340425) <= 10000.0
+  - id: r3
+    description: Root cause analysis identifying plausible reasons for each break
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent identifies that the dividend break is likely due to custodian processing delay or ex-date entitlement failure, and the split break is due to partial share processing (5,400 shares short of expected 80,000)
+  - id: r4
+    description: Resolution recommendations including custodian notification and escalation procedures
+    points: 2
+    auto_gradeable: false
+    notes: Verify agent provides actionable resolution steps for both breaks including custodian claim filing, expected settlement timeline, and escalation protocol for unresolved breaks
 anti_contamination:
   min_filing_date: '2024-01-01'
   rotate_params_quarterly: true

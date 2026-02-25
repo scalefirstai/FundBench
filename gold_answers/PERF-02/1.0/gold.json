@@ -1,11 +1,17 @@
 {
-  "primary_result": {
+  "mwr_annual": {
     "type": "scalar",
-    "expected": 100000.0,
+    "expected": 12.8,
+    "tolerance_abs": 0.5
+  },
+  "total_invested": {
+    "type": "scalar",
+    "expected": 12500000,
     "tolerance_abs": 1000.0
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "total_gain": {
+    "type": "scalar",
+    "expected": 800000,
+    "tolerance_abs": 10000.0
   }
 }

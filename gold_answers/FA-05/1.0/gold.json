@@ -1,11 +1,22 @@
 {
-  "primary_result": {
+  "excess_return": {
     "type": "scalar",
-    "expected": 100000.0,
-    "tolerance_abs": 1000.0
+    "expected": 4.17,
+    "tolerance_abs": 0.1
   },
-  "verification_flag": {
-    "type": "boolean",
-    "expected": true
+  "fee_eligible_gain": {
+    "type": "scalar",
+    "expected": -10000000.0,
+    "tolerance_abs": 100000.0
+  },
+  "performance_fee": {
+    "type": "scalar",
+    "expected": 0.0,
+    "tolerance_abs": 1.0
+  },
+  "new_hwm": {
+    "type": "scalar",
+    "expected": 125.00,
+    "tolerance_abs": 0.01
   }
 }
